@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateManifestObject } from './build_registry.mjs';
+import { validateBlocksSpec, validateManifestObject } from './build_registry.mjs';
 import {
+  assertNoSymlinkEscape,
   computePayloadSha256,
   createDeterministicZip,
+  parseSafeJson,
   sha256Hex,
   verifyAndExtractZip,
 } from './zip_util.mjs';
@@ -46,7 +48,7 @@ function main() {
 
   let registry;
   try {
-    registry = JSON.parse(rootRegRaw);
+    registry = parseSafeJson(rootRegRaw, 'registry.json');
   } catch (err) {
     failClosed([`Invalid JSON in registry.json: ${err.message}`]);
   }
@@ -55,7 +57,7 @@ function main() {
     errors.push(`registry.schemaVersion must be 1 (got ${registry.schemaVersion})`);
   }
   if (typeof registry.generatedAt !== 'string' || Number.isNaN(Date.parse(registry.generatedAt))) {
-    errors.push(`registry.generatedAt must be a valid ISO-8601 date string`);
+    errors.push('registry.generatedAt must be a valid ISO-8601 date string');
   }
   if (!Array.isArray(registry.packages) || registry.packages.length === 0) {
     errors.push('registry.packages must be a non-empty array');
@@ -63,7 +65,7 @@ function main() {
 
   const sdkFolders = fs
     .readdirSync(SDKS_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+    .filter((d) => d.isDirectory() && !d.isSymbolicLink() && !d.name.startsWith('.'))
     .map((d) => d.name)
     .sort();
 
@@ -84,17 +86,20 @@ function main() {
     pkgById.set(pkg.id, pkg);
   }
 
+  const expectedZipNames = new Set();
+  const globalBlockTypes = new Map();
+
   for (const folder of sdkFolders) {
     const sdkDir = path.join(SDKS_DIR, folder);
     const manifestPath = path.join(sdkDir, 'sdk.manifest.json');
-    if (!fs.existsSync(manifestPath)) {
-      errors.push(`[${folder}] Missing sdk.manifest.json`);
+    if (!fs.existsSync(manifestPath) || fs.lstatSync(manifestPath).isSymbolicLink()) {
+      errors.push(`[${folder}] Missing or symlinked sdk.manifest.json`);
       continue;
     }
 
     let manifest;
     try {
-      manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      manifest = parseSafeJson(fs.readFileSync(manifestPath, 'utf8'), `sdk.manifest.json(${folder})`);
     } catch (err) {
       errors.push(`[${folder}] Invalid JSON in sdk.manifest.json: ${err.message}`);
       continue;
@@ -111,10 +116,33 @@ function main() {
       continue;
     }
 
-    // 1. Re-verify manifest payload SHA-256
+    // 1. Re-verify blocks/blocks.json (<sdk-id>.* prefix & cross-SDK uniqueness)
+    const blocksPath = assertNoSymlinkEscape(sdkDir, 'blocks/blocks.json', 'blocks/blocks.json');
+    let blocksSpec;
+    try {
+      blocksSpec = parseSafeJson(fs.readFileSync(blocksPath, 'utf8'), `blocks.json(${manifest.id})`);
+      const bErrors = validateBlocksSpec(blocksSpec, manifest.id);
+      if (bErrors.length > 0) {
+        errors.push(...bErrors);
+        continue;
+      }
+      for (const blk of blocksSpec.blocks) {
+        if (globalBlockTypes.has(blk.type)) {
+          errors.push(`[${folder}] Block type "${blk.type}" collides with SDK "${globalBlockTypes.get(blk.type)}"`);
+        } else {
+          globalBlockTypes.set(blk.type, manifest.id);
+        }
+      }
+    } catch (err) {
+      errors.push(`[${folder}] Failed to validate blocks/blocks.json: ${err.message}`);
+      continue;
+    }
+
+    // 2. Re-verify manifest payload SHA-256
     const payloadMap = new Map();
     for (const rel of manifest.files) {
-      payloadMap.set(rel, fs.readFileSync(path.join(sdkDir, rel)));
+      const absFile = assertNoSymlinkEscape(sdkDir, rel, 'files[]');
+      payloadMap.set(rel, fs.readFileSync(absFile));
     }
     const actualPayloadSha = computePayloadSha256(payloadMap);
     if (manifest.sha256 !== actualPayloadSha) {
@@ -123,7 +151,7 @@ function main() {
       );
     }
 
-    // 2. Re-verify registry entry & ZIP package integrity
+    // 3. Re-verify registry entry & ZIP package integrity
     const regPkg = pkgById.get(manifest.id);
     if (!regPkg) {
       errors.push(`[${folder}] Missing entry "${manifest.id}" in registry.json`);
@@ -131,9 +159,10 @@ function main() {
     }
 
     const zipName = `${manifest.id}-${manifest.version}.zip`;
+    expectedZipNames.add(zipName);
     const zipPath = path.join(PACKAGES_DIR, zipName);
-    if (!fs.existsSync(zipPath)) {
-      errors.push(`[${folder}] Missing package archive packages/${zipName}`);
+    if (!fs.existsSync(zipPath) || fs.lstatSync(zipPath).isSymbolicLink()) {
+      errors.push(`[${folder}] Missing or symlinked package archive packages/${zipName}`);
       continue;
     }
 
@@ -150,8 +179,14 @@ function main() {
         `[${folder}] ZIP sizeBytes mismatch: registry=${regPkg.sizeBytes}, actual=${zipDiskBuf.length}`
       );
     }
-    if (regPkg.manifestPayloadSha256 && regPkg.manifestPayloadSha256 !== actualPayloadSha) {
+    if (regPkg.manifestPayloadSha256 !== actualPayloadSha) {
       errors.push(`[${folder}] registry manifestPayloadSha256 mismatch`);
+    }
+    if (regPkg.blockPrefix !== `${manifest.id}.`) {
+      errors.push(`[${folder}] registry blockPrefix mismatch: expected "${manifest.id}.", got "${regPkg.blockPrefix}"`);
+    }
+    if (regPkg.blockCount !== blocksSpec.blocks.length) {
+      errors.push(`[${folder}] registry blockCount mismatch: expected ${blocksSpec.blocks.length}, got ${regPkg.blockCount}`);
     }
 
     const expectedUrl = `https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/${zipName}`;
@@ -161,8 +196,12 @@ function main() {
     if (regPkg.verified !== manifest.verified) {
       errors.push(`[${folder}] verified flag mismatch between manifest and registry`);
     }
+    const expectedBadge = manifest.verified ? '공식 검증됨' : '미검증';
+    if (regPkg.badge !== expectedBadge) {
+      errors.push(`[${folder}] badge mismatch: expected "${expectedBadge}", got "${regPkg.badge}"`);
+    }
 
-    // 3. Re-verify deterministic ZIP reproducibility & extractable contents
+    // 4. Re-verify deterministic ZIP reproducibility & extractable contents
     const expectedEntries = new Map(payloadMap);
     expectedEntries.set('sdk.manifest.json', fs.readFileSync(manifestPath));
     const rebuiltZip = createDeterministicZip(expectedEntries);
@@ -188,11 +227,22 @@ function main() {
     }
   }
 
+  // 5. Reject stale/orphaned ZIP archives in packages/
+  if (fs.existsSync(PACKAGES_DIR)) {
+    for (const file of fs.readdirSync(PACKAGES_DIR)) {
+      if (file.endsWith('.zip') && !expectedZipNames.has(file)) {
+        errors.push(`Orphaned ZIP archive in packages/: "${file}"`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     failClosed(errors);
   }
 
-  console.log(`[VERIFY OK] All ${sdkFolders.length} SDK manifests, deterministic ZIPs, and SHA-256 digests verified.`);
+  console.log(
+    `[VERIFY OK] All ${sdkFolders.length} SDK manifests, <sdk-id>.* blocks (${globalBlockTypes.size} total), deterministic ZIPs, and SHA-256 digests verified.`
+  );
 }
 
 main();

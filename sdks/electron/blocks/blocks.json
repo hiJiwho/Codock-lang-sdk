@@ -5,7 +5,7 @@
   "color": "#0EA5E9",
   "blocks": [
     {
-      "type": "lang_electron_on_window_ready",
+      "type": "electron.on_window_ready",
       "label": "Electron 데스크톱 창이 준비될 때 %1",
       "category": "Electron 앱",
       "color": "#0284C7",
@@ -17,7 +17,7 @@
       "codeTemplate": "window.addEventListener(\"DOMContentLoaded\", () => {\n{{BODY}}\n});\n"
     },
     {
-      "type": "lang_electron_set_greeting",
+      "type": "electron.set_greeting",
       "label": "데스크톱 창 인사말을 %1 로, 설명을 %2 로 표시하기",
       "category": "Electron UI",
       "color": "#0369A1",
@@ -30,7 +30,7 @@
       "codeTemplate": "  renderDesktopCard({{HEADING}}, {{DESC}});\n"
     },
     {
-      "type": "lang_electron_set_title",
+      "type": "electron.set_title",
       "label": "데스크톱 창 제목을 %1 로 바꾸기",
       "category": "Electron 창",
       "color": "#0EA5E9",
@@ -42,7 +42,7 @@
       "codeTemplate": "  document.title = {{TITLE}};\n"
     },
     {
-      "type": "lang_electron_log_main",
+      "type": "electron.log_main",
       "label": "데스크톱 콘솔에 %1 기록하기",
       "category": "Electron IPC",
       "color": "#38BDF8",

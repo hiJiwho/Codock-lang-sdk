@@ -10,6 +10,12 @@ export const language = spec.language;
 export const targets = ['desktop', 'mobile', 'web'];
 export const blocks = spec.blocks;
 
+for (const blk of blocks) {
+  if (typeof blk.type !== 'string' || !blk.type.startsWith(`${sdkId}.`)) {
+    throw new Error(`[${sdkId}] Block type "${blk.type}" must start with "${sdkId}."`);
+  }
+}
+
 const blockMap = new Map(blocks.map((b) => [b.type, b]));
 
 function escapeDartString(value) {
@@ -59,7 +65,7 @@ export function generateFromWorkspace(tree) {
     .map((node) => renderBlock(node.type, node.args))
     .join('');
 
-  const widgetClass = renderBlock(tree.entryType || 'lang_flutter_app_root', {
+  const widgetClass = renderBlock(tree.entryType || 'flutter.app_root', {
     APP_TITLE: tree.appTitle || 'Codock Flutter Starter',
     BODY: statements.replace(/\n$/, ''),
   });
@@ -79,19 +85,19 @@ export function generateFromWorkspace(tree) {
 
 export function generateHelloWorld() {
   return generateFromWorkspace({
-    entryType: 'lang_flutter_app_root',
+    entryType: 'flutter.app_root',
     appTitle: 'Codock Flutter Starter',
     statements: [
       {
-        type: 'lang_flutter_heading_text',
+        type: 'flutter.heading_text',
         args: { TEXT: 'Hello, Codock!' },
       },
       {
-        type: 'lang_flutter_subtitle_text',
+        type: 'flutter.subtitle_text',
         args: { SUBTITLE: 'Built with Codock Flutter SDK' },
       },
       {
-        type: 'lang_flutter_chip_badge',
+        type: 'flutter.chip_badge',
         args: { LABEL: 'Targets: desktop · mobile · web' },
       },
     ],

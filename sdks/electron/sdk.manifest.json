@@ -17,7 +17,7 @@
   ],
   "apiVersion": "1.0.0",
   "minCodockVersion": "0.9.8",
-  "sha256": "AUTO",
+  "sha256": "cc49310dd4d93272a87d04cb34c379953c734d01e767ab3069d92bacff600794",
   "files": [
     "blocks/blocks.json",
     "blocks/index.mjs",

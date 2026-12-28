@@ -10,6 +10,12 @@ export const language = spec.language;
 export const targets = ['desktop'];
 export const blocks = spec.blocks;
 
+for (const blk of blocks) {
+  if (typeof blk.type !== 'string' || !blk.type.startsWith(`${sdkId}.`)) {
+    throw new Error(`[${sdkId}] Block type "${blk.type}" must start with "${sdkId}."`);
+  }
+}
+
 const blockMap = new Map(blocks.map((b) => [b.type, b]));
 
 function escapeJsString(value) {
@@ -49,7 +55,7 @@ export function generateFromWorkspace(tree) {
     .map((node) => renderBlock(node.type, node.args))
     .join('');
 
-  const entryCode = renderBlock(tree.entryType || 'lang_electron_on_window_ready', {
+  const entryCode = renderBlock(tree.entryType || 'electron.on_window_ready', {
     BODY: statements.replace(/\n$/, ''),
   });
 
@@ -73,21 +79,21 @@ export function generateFromWorkspace(tree) {
 
 export function generateHelloWorld() {
   return generateFromWorkspace({
-    entryType: 'lang_electron_on_window_ready',
+    entryType: 'electron.on_window_ready',
     statements: [
       {
-        type: 'lang_electron_set_title',
+        type: 'electron.set_title',
         args: { TITLE: 'Hello, Codock! — Electron Desktop' },
       },
       {
-        type: 'lang_electron_set_greeting',
+        type: 'electron.set_greeting',
         args: {
           HEADING: 'Hello, Codock!',
           DESC: 'Built with Codock Electron Desktop SDK',
         },
       },
       {
-        type: 'lang_electron_log_main',
+        type: 'electron.log_main',
         args: { MESSAGE: 'Hello, Codock!' },
       },
     ],

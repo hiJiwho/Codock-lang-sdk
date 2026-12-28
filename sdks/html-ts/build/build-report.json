@@ -1,0 +1,40 @@
+{
+  "sdkId": "html-ts",
+  "version": "1.0.0",
+  "verified": true,
+  "status": "passed",
+  "compileMode": "node-strip-typescript-types",
+  "expectedOutput": "Hello, Codock!",
+  "observedOutput": "Hello, Codock!",
+  "nodeVersion": "v26.13.1",
+  "tscVersion": "unavailable (used Node stripTypeScriptTypes fallback)",
+  "headlessBrowserVerified": false,
+  "steps": [
+    {
+      "step": "block-codegen",
+      "status": "ok",
+      "blockCount": 5,
+      "blockPrefix": "html-ts.",
+      "detail": "Generated src/generated.ts from html-ts.* Blockly block definitions"
+    },
+    {
+      "step": "ts-transpile-fallback",
+      "toolchain": "Node.js v26.13.1 (module.stripTypeScriptTypes)",
+      "fallbackReason": "tsc binary not installed in PATH or local node_modules; transpiled via Node built-in TypeScript stripper + node --check + tsconfig.json static validation",
+      "exitCode": 0,
+      "status": "ok"
+    },
+    {
+      "step": "node-dom-smoke",
+      "exitCode": 0,
+      "renderedTitle": "Hello, Codock!",
+      "consoleOutput": "Hello, Codock!",
+      "status": "ok"
+    },
+    {
+      "step": "headless-chrome-dom",
+      "status": "skipped",
+      "reason": "Headless Chrome unavailable or failed in container (exit 0): [4465:4495:1228/051327.116613:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory\n[4465:4495:1228/051327.116665:ERRO"
+    }
+  ]
+}

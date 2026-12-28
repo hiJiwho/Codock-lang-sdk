@@ -5,7 +5,7 @@
   "color": "#EA580C",
   "blocks": [
     {
-      "type": "lang_java_main_entry",
+      "type": "java.main_entry",
       "label": "Java 프로그램 시작 (public static void main) %1",
       "category": "Java 기본",
       "color": "#EA580C",
@@ -17,7 +17,7 @@
       "codeTemplate": "    public static void main(String[] args) {\n{{BODY}}\n    }\n"
     },
     {
-      "type": "lang_java_println",
+      "type": "java.println",
       "label": "표준 출력(System.out.println)에 %1 출력하기",
       "category": "Java 입출력",
       "color": "#C2410C",
@@ -29,7 +29,7 @@
       "codeTemplate": "        System.out.println({{TEXT}});\n"
     },
     {
-      "type": "lang_java_print_kv",
+      "type": "java.print_kv",
       "label": "정보 항목 %1 : %2 출력하기",
       "category": "Java 입출력",
       "color": "#F97316",
@@ -42,7 +42,7 @@
       "codeTemplate": "        printInfo({{KEY}}, {{VAL}});\n"
     },
     {
-      "type": "lang_java_greeting_expr",
+      "type": "java.greeting_expr",
       "label": "대상 %1 에게 인사말 문자열 만들기",
       "category": "Java 문자열",
       "color": "#FB923C",

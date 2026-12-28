@@ -31,6 +31,18 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
     .container {
       max-width: 1140px;
       margin: 0 auto;
@@ -117,6 +129,7 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+      white-space: nowrap;
     }
     .badge-verified {
       background: var(--ok-bg);
@@ -229,6 +242,15 @@
       border: 1px solid var(--border);
       color: #bae6fd;
     }
+    .prefix-chip {
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
     .meta-box {
       padding: 0.75rem;
       border-radius: 10px;
@@ -244,12 +266,16 @@
       margin-bottom: 0.35rem;
       color: var(--muted);
     }
+    .hash-label {
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
     .hash-line {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       word-break: break-all;
       color: #93c5fd;
-      margin-top: 0.25rem;
+      margin-top: 0.15rem;
     }
     .card-actions {
       display: flex;
@@ -308,8 +334,8 @@
 
     <div class="policy-banner">
       <div>
-        <strong>서드파티 오픈 정책:</strong> 누구나 PR로 Language SDK를 자유롭게 등록할 수 있습니다.
-        공식 검증 전 패키지(`verified: false`)에는 <span class="badge badge-unverified">미검증</span> 배지가 명확히 표시되며, 모든 패키지는 <strong>ZIP + SHA-256</strong> 해시로 무결성을 검증합니다.
+        <strong>서드파티 오픈 정책 &amp; 무결성:</strong> 누구나 PR로 Language SDK를 자유롭게 등록할 수 있습니다.
+        공식 검증 전 패키지(<code>verified: false</code>)에는 <span class="badge badge-unverified">미검증</span> 배지가 명확히 표시되며, 모든 패키지는 <strong><code>&lt;sdk-id&gt;.*</code> 블록 접두사</strong>와 <strong>결정적 비-ZIP64 + 이중 SHA-256</strong> 해시로 검증됩니다.
       </div>
     </div>
 
@@ -337,15 +363,16 @@
         type="search"
         id="search-input"
         class="search-input"
-        placeholder="SDK 이름, ID, 타깃(web, desktop, mobile, jvm) 검색..."
+        placeholder="SDK 이름, ID, 블록 접두사, 타깃(web, desktop, mobile, jvm) 검색..."
         aria-label="SDK 검색"
       />
       <div class="pill-group" id="target-filters">
-        <button class="pill active" data-target="all">전체 타깃</button>
+        <button class="pill active" data-target="all">전체</button>
         <button class="pill" data-target="web">web</button>
         <button class="pill" data-target="desktop">desktop</button>
         <button class="pill" data-target="mobile">mobile</button>
         <button class="pill" data-target="jvm">jvm</button>
+        <button class="pill" data-target="verified">공식 검증됨</button>
         <button class="pill" data-target="unverified">미검증만 보기</button>
       </div>
     </div>
@@ -362,13 +389,13 @@
 curl -fsSLO https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/html-ts-1.0.0.zip
 shasum -a 256 html-ts-1.0.0.zip
 
-# 2) 새 Language SDK 3분 만에 제작 &amp; 레지스트리 빌드
+# 2) 새 Language SDK 3분 만에 제작 &amp; 레지스트리 빌드·검증
 git clone https://github.com/hiJiwho/Codock-lang-sdk.git
 cd Codock-lang-sdk
 cp -R sdks/html-ts sdks/my-lang-sdk
-# sdks/my-lang-sdk/sdk.manifest.json 수정 (서드파티는 "verified": false)
-node scripts/build_registry.mjs
-node scripts/verify_registry.mjs</code></pre>
+# sdks/my-lang-sdk/sdk.manifest.json &amp; blocks/blocks.json(my-lang-sdk.*) 수정
+npm run build:registry
+npm test</code></pre>
     </section>
 
     <footer>
@@ -390,6 +417,43 @@ node scripts/verify_registry.mjs</code></pre>
         return (bytes / 1024).toFixed(1) + ' KiB';
       }
 
+      function safeHttpsUrl(rawUrl) {
+        if (typeof rawUrl !== 'string') return '#';
+        try {
+          const u = new URL(rawUrl);
+          return u.protocol === 'https:' ? u.href : '#';
+        } catch {
+          return '#';
+        }
+      }
+
+      function copyText(text, btn, defaultLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = '복사 완료!';
+            setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+          }).catch(() => {
+            btn.textContent = '복사 실패';
+            setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            btn.textContent = '복사 완료!';
+          } catch {
+            btn.textContent = '복사 실패';
+          }
+          document.body.removeChild(ta);
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+        }
+      }
+
       function createBadge(verified) {
         const span = document.createElement('span');
         if (verified === true) {
@@ -408,7 +472,9 @@ node scripts/verify_registry.mjs</code></pre>
         grid.textContent = '';
 
         const filtered = allPackages.filter((pkg) => {
-          if (activeFilter === 'unverified') {
+          if (activeFilter === 'verified') {
+            if (pkg.verified !== true) return false;
+          } else if (activeFilter === 'unverified') {
             if (pkg.verified !== false) return false;
           } else if (activeFilter !== 'all') {
             if (!Array.isArray(pkg.targets) || !pkg.targets.includes(activeFilter)) return false;
@@ -419,6 +485,7 @@ node scripts/verify_registry.mjs</code></pre>
             pkg.name,
             pkg.description || '',
             pkg.author || '',
+            pkg.blockPrefix || '',
             ...(pkg.targets || []),
             pkg.verified ? '공식 검증됨 verified' : '미검증 unverified',
           ].join(' ').toLowerCase();
@@ -451,7 +518,7 @@ node scripts/verify_registry.mjs</code></pre>
           h3.textContent = pkg.name;
           const subId = document.createElement('div');
           subId.className = 'sdk-id';
-          subId.textContent = pkg.id + ' · v' + pkg.version + ' · kind:' + pkg.kind;
+          subId.textContent = pkg.id + ' · v' + pkg.version + ' · ' + (pkg.license || 'MIT');
           titleWrap.appendChild(h3);
           titleWrap.appendChild(subId);
 
@@ -472,6 +539,12 @@ node scripts/verify_registry.mjs</code></pre>
             chip.textContent = 'target:' + t;
             targetsDiv.appendChild(chip);
           }
+          if (pkg.blockPrefix) {
+            const pChip = document.createElement('span');
+            pChip.className = 'prefix-chip';
+            pChip.textContent = pkg.blockPrefix + '* (' + (pkg.blockCount || 0) + '블록)';
+            targetsDiv.appendChild(pChip);
+          }
           topWrap.appendChild(targetsDiv);
 
           const bottomWrap = document.createElement('div');
@@ -481,7 +554,7 @@ node scripts/verify_registry.mjs</code></pre>
           const row1 = document.createElement('div');
           row1.className = 'meta-row';
           const r1L = document.createElement('span');
-          r1L.textContent = '크기: ' + formatBytes(pkg.sizeBytes);
+          r1L.textContent = 'ZIP 크기: ' + formatBytes(pkg.sizeBytes);
           const r1R = document.createElement('span');
           r1R.textContent = 'Codock >= ' + (pkg.minCodockVersion || '0.9.8');
           row1.appendChild(r1L);
@@ -497,7 +570,7 @@ node scripts/verify_registry.mjs</code></pre>
           row2.appendChild(r2R);
 
           const shaLabel = document.createElement('div');
-          shaLabel.style.color = '#94a3b8';
+          shaLabel.className = 'hash-label';
           shaLabel.textContent = 'ZIP SHA-256:';
           const shaVal = document.createElement('div');
           shaVal.className = 'hash-line';
@@ -507,6 +580,17 @@ node scripts/verify_registry.mjs</code></pre>
           meta.appendChild(row2);
           meta.appendChild(shaLabel);
           meta.appendChild(shaVal);
+
+          if (pkg.manifestPayloadSha256) {
+            const pLabel = document.createElement('div');
+            pLabel.className = 'hash-label';
+            pLabel.textContent = 'Manifest Payload SHA-256:';
+            const pVal = document.createElement('div');
+            pVal.className = 'hash-line';
+            pVal.textContent = pkg.manifestPayloadSha256;
+            meta.appendChild(pLabel);
+            meta.appendChild(pVal);
+          }
           bottomWrap.appendChild(meta);
 
           const actions = document.createElement('div');
@@ -514,7 +598,7 @@ node scripts/verify_registry.mjs</code></pre>
 
           const dlBtn = document.createElement('a');
           dlBtn.className = 'btn btn-primary';
-          dlBtn.href = pkg.url;
+          dlBtn.href = safeHttpsUrl(pkg.url);
           dlBtn.setAttribute('download', pkg.id + '-' + pkg.version + '.zip');
           dlBtn.textContent = 'ZIP 다운로드';
 
@@ -522,15 +606,18 @@ node scripts/verify_registry.mjs</code></pre>
           copyBtn.type = 'button';
           copyBtn.className = 'btn';
           copyBtn.textContent = 'SHA-256 복사';
-          copyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(pkg.sha256).then(() => {
-              copyBtn.textContent = '복사 완료!';
-              setTimeout(() => { copyBtn.textContent = 'SHA-256 복사'; }, 1500);
-            });
-          });
+          copyBtn.addEventListener('click', () => copyText(pkg.sha256, copyBtn, 'SHA-256 복사'));
+
+          const srcBtn = document.createElement('a');
+          srcBtn.className = 'btn';
+          srcBtn.href = 'https://github.com/hiJiwho/Codock-lang-sdk/tree/main/sdks/' + encodeURIComponent(pkg.id);
+          srcBtn.target = '_blank';
+          srcBtn.rel = 'noopener';
+          srcBtn.textContent = '소스 보기';
 
           actions.appendChild(dlBtn);
           actions.appendChild(copyBtn);
+          actions.appendChild(srcBtn);
           bottomWrap.appendChild(actions);
 
           card.appendChild(topWrap);

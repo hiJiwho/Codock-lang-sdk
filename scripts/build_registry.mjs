@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  assertNoDangerousKeys,
+  assertNoSymlinkEscape,
   assertSafeRelativePath,
   computePayloadSha256,
   createDeterministicZip,
+  parseSafeJson,
   sha256Hex,
 } from './zip_util.mjs';
 
@@ -22,7 +25,119 @@ const RAW_BASE_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAM
 const ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SEMVER_REGEX = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const SHA256_REGEX = /^[0-9a-f]{64}$/;
+const ARG_NAME_REGEX = /^[A-Z][A-Z0-9_]{0,31}$/;
+const PLACEHOLDER_REGEX = /\{\{([A-Za-z0-9_]+)\}\}/g;
 const ALLOWED_TARGETS = new Set(['web', 'desktop', 'mobile', 'jvm', 'native', 'cli', 'embedded']);
+const ALLOWED_SHAPES = new Set(['hat', 'statement', 'value']);
+const ALLOWED_ARG_TYPES = new Set(['string', 'number', 'boolean', 'dropdown', 'comp_id', 'value', 'statement']);
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Validate `blocks/blocks.json` against the strict `<sdk-id>.*` block prefix rule
+ * and structural invariants. Fail-closed on any violation.
+ */
+export function validateBlocksSpec(blocksSpec, sdkId) {
+  const errors = [];
+  const fail = (msg) => errors.push(`[${sdkId}] blocks/blocks.json: ${msg}`);
+
+  if (!blocksSpec || typeof blocksSpec !== 'object' || Array.isArray(blocksSpec)) {
+    return [`[${sdkId}] blocks/blocks.json must be a JSON object`];
+  }
+
+  try {
+    assertNoDangerousKeys(blocksSpec, `blocks.json(${sdkId})`);
+  } catch (err) {
+    fail(err.message);
+    return errors;
+  }
+
+  if (blocksSpec.sdkId !== sdkId) {
+    fail(`sdkId "${blocksSpec.sdkId}" must exactly match manifest.id "${sdkId}"`);
+  }
+
+  if (typeof blocksSpec.language !== 'string' || !blocksSpec.language.trim()) {
+    fail('language must be a non-empty string');
+  }
+
+  if (!Array.isArray(blocksSpec.blocks) || blocksSpec.blocks.length === 0) {
+    fail('blocks must be a non-empty array');
+    return errors;
+  }
+  if (blocksSpec.blocks.length > 128) {
+    fail(`blocks count (${blocksSpec.blocks.length}) exceeds maximum 128`);
+  }
+
+  const blockTypeRegex = new RegExp(`^${escapeRegExp(sdkId)}\\.[a-z][a-z0-9_]{1,63}$`);
+  const seenTypes = new Set();
+
+  for (let i = 0; i < blocksSpec.blocks.length; i += 1) {
+    const blk = blocksSpec.blocks[i];
+    if (!blk || typeof blk !== 'object' || Array.isArray(blk)) {
+      fail(`blocks[${i}] must be an object`);
+      continue;
+    }
+
+    if (typeof blk.type !== 'string' || !blockTypeRegex.test(blk.type)) {
+      fail(
+        `blocks[${i}].type "${blk.type}" violates <sdk-id>.* prefix rule (expected "${sdkId}.<snake_case>", matching ${blockTypeRegex})`
+      );
+    } else if (seenTypes.has(blk.type)) {
+      fail(`Duplicate block type "${blk.type}"`);
+    } else {
+      seenTypes.add(blk.type);
+    }
+
+    if (typeof blk.label !== 'string' || !blk.label.trim()) {
+      fail(`blocks[${i}] ("${blk.type || '?'}") must have a non-empty label`);
+    }
+    if (!ALLOWED_SHAPES.has(blk.shape)) {
+      fail(`blocks[${i}] ("${blk.type || '?'}") has invalid shape "${blk.shape}" (allowed: hat, statement, value)`);
+    }
+    if (typeof blk.codeTemplate !== 'string' || blk.codeTemplate.length === 0) {
+      fail(`blocks[${i}] ("${blk.type || '?'}") must have a non-empty codeTemplate`);
+    }
+
+    const declaredArgs = new Set();
+    if (blk.args !== undefined) {
+      if (!Array.isArray(blk.args)) {
+        fail(`blocks[${i}] ("${blk.type || '?'}") args must be an array`);
+      } else {
+        for (const arg of blk.args) {
+          if (!arg || typeof arg !== 'object' || Array.isArray(arg)) {
+            fail(`blocks[${i}] ("${blk.type || '?'}") contains invalid arg entry`);
+            continue;
+          }
+          if (typeof arg.name !== 'string' || !ARG_NAME_REGEX.test(arg.name)) {
+            fail(`blocks[${i}] ("${blk.type || '?'}") arg.name "${arg.name}" must match ${ARG_NAME_REGEX}`);
+          } else if (declaredArgs.has(arg.name)) {
+            fail(`blocks[${i}] ("${blk.type || '?'}") duplicate arg.name "${arg.name}"`);
+          } else {
+            declaredArgs.add(arg.name);
+          }
+          if (typeof arg.type !== 'string' || !ALLOWED_ARG_TYPES.has(arg.type)) {
+            fail(`blocks[${i}] ("${blk.type || '?'}") arg "${arg.name}" has unsupported type "${arg.type}"`);
+          }
+        }
+      }
+    }
+
+    if (typeof blk.codeTemplate === 'string') {
+      for (const m of blk.codeTemplate.matchAll(PLACEHOLDER_REGEX)) {
+        const placeholder = m[1];
+        if (!declaredArgs.has(placeholder)) {
+          fail(
+            `blocks[${i}] ("${blk.type || '?'}") codeTemplate references undeclared placeholder "{{${placeholder}}}"`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
+}
 
 export function validateManifestObject(manifest, folderName, sdkDir) {
   const errors = [];
@@ -32,11 +147,12 @@ export function validateManifestObject(manifest, folderName, sdkDir) {
     return [`[${folderName}] sdk.manifest.json must be a JSON object`];
   }
 
-  // Prototype pollution / dangerous keys check
-  for (const forbidden of ['__proto__', 'constructor', 'prototype']) {
-    if (Object.prototype.hasOwnProperty.call(manifest, forbidden)) {
-      fail(`Forbidden key "${forbidden}"`);
-    }
+  // Deep prototype pollution & JSON depth check
+  try {
+    assertNoDangerousKeys(manifest, `sdk.manifest.json(${folderName})`);
+  } catch (err) {
+    fail(err.message);
+    return errors;
   }
 
   if (manifest.schemaVersion !== 1) {
@@ -123,10 +239,10 @@ export function validateManifestObject(manifest, folderName, sdkDir) {
     fail('sha256 must be a 64-char lowercase hex SHA-256 string (or "AUTO" prior to initial build_registry run)');
   }
 
+  const seenFiles = new Set();
   if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
     fail('files must be a non-empty array of relative POSIX file paths');
   } else {
-    const seenFiles = new Set();
     for (const f of manifest.files) {
       try {
         assertSafeRelativePath(f, 'files[]');
@@ -136,20 +252,18 @@ export function validateManifestObject(manifest, folderName, sdkDir) {
       }
       if (f === 'sdk.manifest.json') {
         fail('files[] must not include sdk.manifest.json (prevents circular sha256 self-reference)');
+        continue;
       }
       if (seenFiles.has(f)) {
         fail(`Duplicate entry in files[]: "${f}"`);
+        continue;
       }
       seenFiles.add(f);
 
-      const absFile = path.join(sdkDir, f);
-      if (!fs.existsSync(absFile)) {
-        fail(`Listed file does not exist: "${f}"`);
-      } else {
-        const st = fs.lstatSync(absFile);
-        if (st.isSymbolicLink() || !st.isFile()) {
-          fail(`Listed path "${f}" must be a regular file (symlinks/directories prohibited)`);
-        }
+      try {
+        assertNoSymlinkEscape(sdkDir, f, 'files[]');
+      } catch (err) {
+        fail(err.message);
       }
     }
 
@@ -164,6 +278,22 @@ export function validateManifestObject(manifest, folderName, sdkDir) {
     if (!hasBlocks) fail('SDK must include at least one file under blocks/');
     if (!hasTemplates) fail('SDK must include at least one file under templates/');
     if (!hasBuild) fail('SDK must include at least one file under build/');
+    if (!seenFiles.has('blocks/blocks.json')) {
+      fail('SDK must list "blocks/blocks.json" in files[] for block prefix validation');
+    }
+  }
+
+  // Validate blocks/blocks.json (<sdk-id>.* prefix rule) when present
+  if (typeof manifest.id === 'string' && seenFiles.has('blocks/blocks.json')) {
+    const blocksPath = path.join(sdkDir, 'blocks', 'blocks.json');
+    if (fs.existsSync(blocksPath) && !fs.lstatSync(blocksPath).isSymbolicLink()) {
+      try {
+        const blocksSpec = parseSafeJson(fs.readFileSync(blocksPath, 'utf8'), `blocks.json(${manifest.id})`);
+        errors.push(...validateBlocksSpec(blocksSpec, manifest.id));
+      } catch (err) {
+        fail(`Invalid blocks/blocks.json: ${err.message}`);
+      }
+    }
   }
 
   if (!manifest.compatibility || typeof manifest.compatibility !== 'object' || Array.isArray(manifest.compatibility)) {
@@ -198,7 +328,7 @@ function main() {
 
   const sdkFolders = fs
     .readdirSync(SDKS_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+    .filter((d) => d.isDirectory() && !d.isSymbolicLink() && !d.name.startsWith('.'))
     .map((d) => d.name)
     .sort();
 
@@ -209,19 +339,20 @@ function main() {
 
   const allErrors = [];
   const seenIds = new Set();
+  const globalBlockTypes = new Map();
   const sdkRecords = [];
 
   for (const folder of sdkFolders) {
     const sdkDir = path.join(SDKS_DIR, folder);
     const manifestPath = path.join(sdkDir, 'sdk.manifest.json');
-    if (!fs.existsSync(manifestPath)) {
-      allErrors.push(`[${folder}] Missing sdk.manifest.json`);
+    if (!fs.existsSync(manifestPath) || fs.lstatSync(manifestPath).isSymbolicLink()) {
+      allErrors.push(`[${folder}] Missing or symlinked sdk.manifest.json`);
       continue;
     }
 
     let manifest;
     try {
-      manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      manifest = parseSafeJson(fs.readFileSync(manifestPath, 'utf8'), `sdk.manifest.json(${folder})`);
     } catch (err) {
       allErrors.push(`[${folder}] Invalid JSON in sdk.manifest.json: ${err.message}`);
       continue;
@@ -239,10 +370,25 @@ function main() {
     }
     seenIds.add(manifest.id);
 
+    // Check cross-SDK block type uniqueness and collect block count
+    const blocksSpec = parseSafeJson(
+      fs.readFileSync(path.join(sdkDir, 'blocks', 'blocks.json'), 'utf8'),
+      `blocks.json(${manifest.id})`
+    );
+    for (const blk of blocksSpec.blocks) {
+      if (globalBlockTypes.has(blk.type)) {
+        allErrors.push(
+          `[${folder}] Block type "${blk.type}" collides with SDK "${globalBlockTypes.get(blk.type)}"`
+        );
+      } else {
+        globalBlockTypes.set(blk.type, manifest.id);
+      }
+    }
+
     // Load payload files
     const payloadMap = new Map();
     for (const relPath of manifest.files) {
-      const absFile = path.join(sdkDir, relPath);
+      const absFile = assertNoSymlinkEscape(sdkDir, relPath, 'files[]');
       payloadMap.set(relPath, fs.readFileSync(absFile));
     }
 
@@ -269,6 +415,8 @@ function main() {
 
     sdkRecords.push({
       manifest,
+      blockCount: blocksSpec.blocks.length,
+      blockPrefix: `${manifest.id}.`,
       zipFileName,
       zipBuffer,
       zipSha256,
@@ -278,7 +426,7 @@ function main() {
   }
 
   if (allErrors.length > 0) {
-    console.error('[FAIL] SDK manifest validation failed (fail-closed):');
+    console.error('[FAIL] SDK manifest/block validation failed (fail-closed):');
     for (const e of allErrors) {
       console.error(`  - ${e}`);
     }
@@ -298,34 +446,38 @@ function main() {
     }
   }
 
-  const packages = sdkRecords.map(({ manifest, zipFileName, zipBuffer, zipSha256, payloadSha256, sizeBytes }) => {
-    const zipOutPath = path.join(PACKAGES_DIR, zipFileName);
-    if (!checkOnly) {
-      fs.writeFileSync(zipOutPath, zipBuffer);
+  const packages = sdkRecords.map(
+    ({ manifest, blockCount, blockPrefix, zipFileName, zipBuffer, zipSha256, payloadSha256, sizeBytes }) => {
+      const zipOutPath = path.join(PACKAGES_DIR, zipFileName);
+      if (!checkOnly) {
+        fs.writeFileSync(zipOutPath, zipBuffer);
+      }
+      return {
+        id: manifest.id,
+        name: manifest.name,
+        version: manifest.version,
+        kind: manifest.kind,
+        verified: manifest.verified,
+        badge: manifest.verified ? '공식 검증됨' : '미검증',
+        description: manifest.description,
+        author: manifest.author,
+        developer: manifest.developer,
+        license: manifest.license,
+        url: `${RAW_BASE_URL}/${zipFileName}`,
+        packagePath: `packages/${zipFileName}`,
+        sha256: zipSha256,
+        manifestPayloadSha256: payloadSha256,
+        sizeBytes,
+        targets: manifest.targets,
+        entry: manifest.entry,
+        blockPrefix,
+        blockCount,
+        apiVersion: manifest.apiVersion,
+        minCodockVersion: manifest.minCodockVersion,
+        compatibility: manifest.compatibility,
+      };
     }
-    return {
-      id: manifest.id,
-      name: manifest.name,
-      version: manifest.version,
-      kind: manifest.kind,
-      verified: manifest.verified,
-      badge: manifest.verified ? '공식 검증됨' : '미검증',
-      description: manifest.description,
-      author: manifest.author,
-      developer: manifest.developer,
-      license: manifest.license,
-      url: `${RAW_BASE_URL}/${zipFileName}`,
-      packagePath: `packages/${zipFileName}`,
-      sha256: zipSha256,
-      manifestPayloadSha256: payloadSha256,
-      sizeBytes,
-      targets: manifest.targets,
-      entry: manifest.entry,
-      apiVersion: manifest.apiVersion,
-      minCodockVersion: manifest.minCodockVersion,
-      compatibility: manifest.compatibility,
-    };
-  });
+  );
 
   const counts = {
     total: packages.length,
@@ -341,7 +493,7 @@ function main() {
 
   if (!process.env.SOURCE_DATE_EPOCH && fs.existsSync(ROOT_REGISTRY_PATH)) {
     try {
-      const prev = JSON.parse(fs.readFileSync(ROOT_REGISTRY_PATH, 'utf8'));
+      const prev = parseSafeJson(fs.readFileSync(ROOT_REGISTRY_PATH, 'utf8'), 'registry.json');
       if (
         prev &&
         prev.schemaVersion === 1 &&
@@ -373,7 +525,7 @@ function main() {
   console.log(`[OK] Packaged ${packages.length} language SDK(s) -> registry.json & docs/registry.json`);
   for (const pkg of packages) {
     console.log(
-      `  • ${pkg.id}@${pkg.version} [${pkg.verified ? 'verified' : '미검증'}] zip=${pkg.sizeBytes}B sha256=${pkg.sha256.slice(0, 16)}...`
+      `  • ${pkg.id}@${pkg.version} [${pkg.verified ? 'verified' : '미검증'}] blocks=${pkg.blockCount} (${pkg.blockPrefix}*) zip=${pkg.sizeBytes}B sha256=${pkg.sha256.slice(0, 16)}...`
     );
   }
 }

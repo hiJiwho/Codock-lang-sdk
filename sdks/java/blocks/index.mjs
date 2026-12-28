@@ -10,6 +10,12 @@ export const language = spec.language;
 export const targets = ['jvm'];
 export const blocks = spec.blocks;
 
+for (const blk of blocks) {
+  if (typeof blk.type !== 'string' || !blk.type.startsWith(`${sdkId}.`)) {
+    throw new Error(`[${sdkId}] Block type "${blk.type}" must start with "${sdkId}."`);
+  }
+}
+
 const blockMap = new Map(blocks.map((b) => [b.type, b]));
 
 function escapeJavaString(value) {
@@ -61,7 +67,7 @@ export function generateFromWorkspace(tree) {
     .map((node) => renderBlock(node.type, node.args))
     .join('');
 
-  const mainMethod = renderBlock(tree.entryType || 'lang_java_main_entry', {
+  const mainMethod = renderBlock(tree.entryType || 'java.main_entry', {
     BODY: statements.replace(/\n$/, ''),
   });
 
@@ -90,14 +96,14 @@ export function generateFromWorkspace(tree) {
 
 export function generateHelloWorld() {
   return generateFromWorkspace({
-    entryType: 'lang_java_main_entry',
+    entryType: 'java.main_entry',
     statements: [
       {
-        type: 'lang_java_println',
+        type: 'java.println',
         args: { TEXT: 'Hello, Codock!' },
       },
       {
-        type: 'lang_java_print_kv',
+        type: 'java.print_kv',
         args: { KEY: 'SDK', VAL: 'Codock Java JVM SDK v1.0.0' },
       },
     ],

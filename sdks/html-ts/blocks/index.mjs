@@ -10,6 +10,12 @@ export const language = spec.language;
 export const targets = ['web'];
 export const blocks = spec.blocks;
 
+for (const blk of blocks) {
+  if (typeof blk.type !== 'string' || !blk.type.startsWith(`${sdkId}.`)) {
+    throw new Error(`[${sdkId}] Block type "${blk.type}" must start with "${sdkId}."`);
+  }
+}
+
 const blockMap = new Map(blocks.map((b) => [b.type, b]));
 
 function escapeTsString(value) {
@@ -51,7 +57,7 @@ export function generateFromWorkspace(tree) {
     .map((node) => renderBlock(node.type, node.args))
     .join('');
 
-  const entryCode = renderBlock(tree.entryType || 'lang_html_ts_on_dom_ready', {
+  const entryCode = renderBlock(tree.entryType || 'html-ts.on_dom_ready', {
     BODY: statements.replace(/\n$/, ''),
   });
 
@@ -95,21 +101,21 @@ export function generateFromWorkspace(tree) {
 
 export function generateHelloWorld() {
   return generateFromWorkspace({
-    entryType: 'lang_html_ts_on_dom_ready',
+    entryType: 'html-ts.on_dom_ready',
     statements: [
       {
-        type: 'lang_html_ts_render_heading',
+        type: 'html-ts.render_heading',
         args: {
           TITLE: 'Hello, Codock!',
           SUBTITLE: 'Built with Codock HTML + TypeScript SDK',
         },
       },
       {
-        type: 'lang_html_ts_set_badge',
+        type: 'html-ts.set_badge',
         args: { TEXT: 'html-ts v1.0.0' },
       },
       {
-        type: 'lang_html_ts_console_log',
+        type: 'html-ts.console_log',
         args: { MESSAGE: 'Hello, Codock!' },
       },
     ],

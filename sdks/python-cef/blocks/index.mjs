@@ -10,6 +10,12 @@ export const language = spec.language;
 export const targets = ['desktop'];
 export const blocks = spec.blocks;
 
+for (const blk of blocks) {
+  if (typeof blk.type !== 'string' || !blk.type.startsWith(`${sdkId}.`)) {
+    throw new Error(`[${sdkId}] Block type "${blk.type}" must start with "${sdkId}."`);
+  }
+}
+
 const blockMap = new Map(blocks.map((b) => [b.type, b]));
 
 function escapePythonString(value) {
@@ -61,7 +67,7 @@ export function generateFromWorkspace(tree) {
     .map((node) => renderBlock(node.type, node.args))
     .join('');
 
-  const fnCode = renderBlock(tree.entryType || 'lang_python_cef_window_app', {
+  const fnCode = renderBlock(tree.entryType || 'python-cef.window_app', {
     WINDOW_TITLE: tree.windowTitle || 'Hello, Codock! — Python CEF',
     BODY: statements.replace(/\n$/, ''),
   });
@@ -98,18 +104,18 @@ export function generateFromWorkspace(tree) {
 
 export function generateHelloWorld() {
   return generateFromWorkspace({
-    entryType: 'lang_python_cef_window_app',
+    entryType: 'python-cef.window_app',
     windowTitle: 'Hello, Codock! — Python CEF',
     statements: [
       {
-        type: 'lang_python_cef_set_hero',
+        type: 'python-cef.set_hero',
         args: {
           HEADING: 'Hello, Codock!',
           SUBTITLE: 'Built with Codock Python + CEF Desktop SDK',
         },
       },
       {
-        type: 'lang_python_cef_log',
+        type: 'python-cef.log',
         args: { MESSAGE: 'Hello, Codock!' },
       },
     ],

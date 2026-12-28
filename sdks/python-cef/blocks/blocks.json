@@ -5,7 +5,7 @@
   "color": "#16A34A",
   "blocks": [
     {
-      "type": "lang_python_cef_window_app",
+      "type": "python-cef.window_app",
       "label": "Python CEF 데스크톱 창 시작 (제목 %1) %2",
       "category": "Python CEF 앱",
       "color": "#16A34A",
@@ -18,7 +18,7 @@
       "codeTemplate": "def build_codock_cef_spec():\n    spec = {\n        \"window_title\": {{WINDOW_TITLE}},\n        \"heading\": \"\",\n        \"subtitle\": \"\",\n        \"logs\": [],\n    }\n{{BODY}}\n    return spec\n"
     },
     {
-      "type": "lang_python_cef_set_hero",
+      "type": "python-cef.set_hero",
       "label": "CEF 화면에 인사말 %1 와 설명 %2 렌더링하기",
       "category": "Python CEF UI",
       "color": "#15803D",
@@ -31,7 +31,7 @@
       "codeTemplate": "    spec[\"heading\"] = {{HEADING}}\n    spec[\"subtitle\"] = {{SUBTITLE}}\n"
     },
     {
-      "type": "lang_python_cef_log",
+      "type": "python-cef.log",
       "label": "Python 콘솔에 %1 출력하기",
       "category": "Python CEF 로그",
       "color": "#22C55E",
