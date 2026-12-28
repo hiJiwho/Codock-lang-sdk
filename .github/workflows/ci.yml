@@ -25,6 +25,9 @@ jobs:
       - name: Run unit, <sdk-id>.* prefix & security tests
         run: node scripts/test_registry.mjs
 
+      - name: Run docs link tests (node --test)
+        run: node --test tests/*.test.mjs
+
       - name: Verify committed registry.json, manifests & package ZIP SHA-256
         run: node scripts/verify_registry.mjs
 
