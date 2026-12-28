@@ -1,7 +1,6 @@
 {
   "sdkId": "html-ts",
   "version": "1.0.0",
-  "verified": true,
   "status": "passed",
   "compileMode": "node-strip-typescript-types",
   "expectedOutput": "Hello, Codock!",

@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateBlocksSpec, validateManifestObject } from './build_registry.mjs';
+import {
+  FORBIDDEN_MANIFEST_SELF_CLAIM_KEYS,
+  evaluateRegistryTrust,
+  validateBlocksSpec,
+  validateManifestObject,
+} from './build_registry.mjs';
 import {
   assertNoSymlinkEscape,
   computePayloadSha256,
@@ -74,7 +79,13 @@ function main() {
       `Package count mismatch: registry has ${registry.packages.length}, sdks/ has ${sdkFolders.length}`
     );
   }
-  if (!registry.counts || registry.counts.total !== sdkFolders.length || registry.counts.lang !== sdkFolders.length) {
+  if (
+    !registry.counts ||
+    registry.counts.total !== sdkFolders.length ||
+    registry.counts.lang !== sdkFolders.length ||
+    registry.counts.verified !== registry.packages.filter((p) => p.verified === true).length ||
+    registry.counts.unverified !== registry.packages.filter((p) => p.verified === false).length
+  ) {
     errors.push(`registry.counts mismatch: ${JSON.stringify(registry.counts)}`);
   }
 
@@ -193,12 +204,19 @@ function main() {
     if (regPkg.url !== expectedUrl) {
       errors.push(`[${folder}] Invalid package URL "${regPkg.url}" (expected "${expectedUrl}")`);
     }
-    if (regPkg.verified !== manifest.verified) {
-      errors.push(`[${folder}] verified flag mismatch between manifest and registry`);
+    for (const forbiddenKey of FORBIDDEN_MANIFEST_SELF_CLAIM_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(manifest, forbiddenKey)) {
+        errors.push(`[${folder}] E_VERIFIED_SPOOFING: manifest must not declare "${forbiddenKey}"`);
+      }
     }
-    const expectedBadge = manifest.verified ? '공식 검증됨' : '미검증';
-    if (regPkg.badge !== expectedBadge) {
-      errors.push(`[${folder}] badge mismatch: expected "${expectedBadge}", got "${regPkg.badge}"`);
+    const expectedTrust = evaluateRegistryTrust(manifest);
+    if (regPkg.verified !== expectedTrust.verified) {
+      errors.push(
+        `[${folder}] verified flag mismatch with registry policy: expected ${expectedTrust.verified}, got ${regPkg.verified}`
+      );
+    }
+    if (regPkg.badge !== expectedTrust.badge) {
+      errors.push(`[${folder}] badge mismatch with registry policy: expected "${expectedTrust.badge}", got "${regPkg.badge}"`);
     }
 
     // 4. Re-verify deterministic ZIP reproducibility & extractable contents

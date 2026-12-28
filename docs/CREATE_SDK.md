@@ -4,7 +4,7 @@
 
 > **3rd-Party 오픈 & `"미검증"` 배지 정책**
 > Codock Language SDK 스토어는 서드파티 기여를 제한 없이 오픈합니다.
-> 외부 기여 SDK는 매니페스트에 `"verified": false` 로 제출하며, 스토어 UI에 **`"미검증"`** 배지가 자동으로 표시됩니다. 이후 메인테이너의 보안·실행 검증을 통과하면 `"verified": true` 로 승격할 수 있습니다.
+> `sdk.manifest.json` 에는 `verified` · `official` · `badge` 키를 작성하지 않습니다(자가선언 시 `E_VERIFIED_SPOOFING`으로 거부됩니다). `verified`/`badge` 상태는 공식 레지스트리 allowlist 정책이 결정하며, 외부 기여 SDK에는 스토어(`registry.json` 및 UI)에 **`"미검증"`** 배지가 자동으로 표시됩니다.
 
 ---
 
@@ -38,13 +38,13 @@ sdks/my-lang-sdk/
 
 ### 2-1. `sdk.manifest.json` 작성
 
-`sdks/my-lang-sdk/sdk.manifest.json` 을 열어 `id`, `name`, `targets`, `files`, `verified` 등을 수정합니다.
+`sdks/my-lang-sdk/sdk.manifest.json` 을 열어 `id`, `name`, `targets`, `files` 등을 수정합니다.
 
 - **`id`**: 폴더 이름(`my-lang-sdk`)과 정확히 일치해야 합니다 (`sys-`, `mod-` 접두사 금지).
 - **`kind`**: 반드시 `"lang"` 으로 지정합니다.
 - **`sha256`**: 처음 작성할 때 `"AUTO"` 로 두면 3단계 `build_registry.mjs` 실행 시 `files[]` 전체의 결정적 페이로드 해시(64자 hex)로 자동 계산·기록됩니다.
 - **`files`**: 패키지 ZIP에 포함할 정규화된 상대 POSIX 경로 목록입니다 (**순환 해시 방지를 위해 `sdk.manifest.json` 자신은 `files` 에 넣지 않습니다**). `blocks/blocks.json`, `entry`, `templates/*`, `build/*` 가 포함되어야 합니다.
-- **`verified`**: 서드파티 제출 시 `false` 로 설정합니다 (스토어에 **`미검증`** 배지 노출).
+- **`verified` / `official` / `badge` 금지**: 매니페스트에 신뢰·배지 필드를 자가선언하면 `E_VERIFIED_SPOOFING`으로 거부됩니다. `registry.json` 의 `verified`/`badge` 값은 공식 레지스트리 allowlist 정책이 자동 산출합니다(서드파티는 **`미검증`**).
 
 ```json
 {
@@ -75,8 +75,7 @@ sdks/my-lang-sdk/
   "compatibility": {
     "bdmSchemaVersion": 3,
     "minBodockKernelVersion": "0.8.0.0"
-  },
-  "verified": false
+  }
 }
 ```
 

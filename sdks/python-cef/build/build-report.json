@@ -1,7 +1,6 @@
 {
   "sdkId": "python-cef",
   "version": "1.0.0",
-  "verified": true,
   "status": "passed",
   "runtimeMode": "python3-runtime-fallback",
   "expectedOutput": "Hello, Codock!",

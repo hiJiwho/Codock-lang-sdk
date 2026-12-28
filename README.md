@@ -14,7 +14,7 @@
 - **결정적(Deterministic) ZIP + 이중 SHA-256 무결성 검증**: 순환 참조 없는 매니페스트 페이로드 해시 + 배포용 비-ZIP64 패키지 해시
 - **보안 하드닝**: 경로 순회·심볼릭링크(중간 경로 포함)·깊은 JSON 프로토타입 오염·ZIP bomb(압축비/크기 상한)·ZIP64 마커 차단
 - **Zero-Dependency 레지스트리 빌더**: Node.js 18+ 내장 모듈(`node:crypto`, `node:zlib`, `node:fs`)만으로 빌드·검증·테스트
-- **오픈 서드파티 생태계 & `"미검증"` 배지 정책**: 제한 없이 PR로 외부 SDK를 등록하되, `verified: false` 패키지에는 스토어에 **`"미검증"`** 배지를 표시
+- **오픈 서드파티 생태계 & `"미검증"` 배지 정책**: 제한 없이 PR로 외부 SDK를 등록하되, 매니페스트(`sdk.manifest.json`)의 `verified`/`official`/`badge` 자가선언은 차단(`E_VERIFIED_SPOOFING`)하고 공식 레지스트리 allowlist 정책에 따라 서드파티 패키지에는 스토어에 **`"미검증"`** 배지를 자동 표시
 
 ---
 
@@ -107,7 +107,7 @@ node sdks/python-cef/build/verify.mjs
 ## 6. 서드파티(3rd-Party) 오픈 정책 및 `"미검증"` 배지
 
 - 누구나 새 언어/런타임 SDK를 PR로 자유롭게 등록할 수 있습니다.
-- 서드파티 제출 패키지는 `sdk.manifest.json` 에 `"verified": false` 를 지정하며, 스토어(`docs/index.html` 및 `registry.json`)에서 자동으로 **`"미검증"`** 배지가 표시됩니다.
+- `sdk.manifest.json` 에는 `verified` · `official` · `badge` 키를 작성하지 않습니다(자가선언 시 `E_VERIFIED_SPOOFING` 오류로 fail-closed 거부). `registry.json` 의 `verified`/`badge` 값은 공식 레지스트리 allowlist 정책이 결정하며, 서드파티 패키지는 자동으로 **`"미검증"`** 배지(`verified: false`)가 부여됩니다.
 - 제작 방법은 **[`docs/CREATE_SDK.md` (3분 만에 SDK 만들기)](./docs/CREATE_SDK.md)** 를 참고하세요.
 
 ---

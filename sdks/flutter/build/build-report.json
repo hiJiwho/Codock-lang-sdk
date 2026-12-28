@@ -1,7 +1,6 @@
 {
   "sdkId": "flutter",
   "version": "1.0.0",
-  "verified": true,
   "status": "passed",
   "verificationPath": "dart-sdk-syntax-parse + flutter-static-check (fallback)",
   "expectedOutput": "Hello, Codock!",

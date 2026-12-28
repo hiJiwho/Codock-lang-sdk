@@ -234,7 +234,6 @@ async function main() {
     const report = {
       sdkId: 'flutter',
       version: '1.0.0',
-      verified: true,
       status: 'passed',
       verificationPath,
       expectedOutput: 'Hello, Codock!',

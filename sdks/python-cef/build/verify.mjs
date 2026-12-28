@@ -137,7 +137,6 @@ async function main() {
   const report = {
     sdkId: 'python-cef',
     version: '1.0.0',
-    verified: true,
     status: 'passed',
     runtimeMode,
     expectedOutput: 'Hello, Codock!',
