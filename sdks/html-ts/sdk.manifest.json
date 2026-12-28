@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "html-ts",
+  "name": "HTML + TypeScript",
+  "version": "1.0.0",
+  "kind": "lang",
+  "description": "웹 표준 HTML5와 엄격한 TypeScript(ES2022)로 정적 웹 앱 및 BDM 웹 위젯을 생성하는 공식 언어 SDK입니다.",
+  "author": "hiJiwho",
+  "developer": {
+    "name": "hiJiwho",
+    "github": "https://github.com/hiJiwho"
+  },
+  "license": "MIT",
+  "entry": "blocks/index.mjs",
+  "targets": [
+    "web"
+  ],
+  "apiVersion": "1.0.0",
+  "minCodockVersion": "0.9.8",
+  "sha256": "AUTO",
+  "files": [
+    "blocks/blocks.json",
+    "blocks/index.mjs",
+    "build/build-report.json",
+    "build/verify.mjs",
+    "templates/index.html",
+    "templates/package.json",
+    "templates/src/generated.ts",
+    "templates/src/main.ts",
+    "templates/tsconfig.json"
+  ],
+  "compatibility": {
+    "bdmSchemaVersion": 3,
+    "minBodockKernelVersion": "0.8.0.0"
+  },
+  "verified": true
+}

@@ -1,0 +1,38 @@
+{
+  "sdkId": "java",
+  "version": "1.0.0",
+  "verified": true,
+  "status": "passed",
+  "expectedOutput": "Hello, Codock!",
+  "observedOutput": "Hello, Codock!",
+  "javacVersion": "javac 21.0.13.1",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "steps": [
+    {
+      "step": "block-codegen",
+      "status": "ok",
+      "detail": "Generated src/xyz/codock/starter/Main.java from Java Blockly definitions"
+    },
+    {
+      "step": "javac-compile",
+      "command": "javac --release 17 -encoding UTF-8 -d out src/xyz/codock/starter/Main.java",
+      "toolchain": "javac 21.0.13.1",
+      "exitCode": 0,
+      "status": "ok"
+    },
+    {
+      "step": "jar-package",
+      "command": "jar cfm codock-hello.jar MANIFEST.MF -C out .",
+      "exitCode": 0,
+      "status": "ok"
+    },
+    {
+      "step": "java-run",
+      "command": "java -jar codock-hello.jar",
+      "toolchain": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+      "exitCode": 0,
+      "stdout": "Hello, Codock!\n[SDK] Codock Java JVM SDK v1.0.0",
+      "status": "ok"
+    }
+  ]
+}

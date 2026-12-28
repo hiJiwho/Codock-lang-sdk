@@ -1,0 +1,58 @@
+{
+  "sdkId": "java",
+  "language": "java",
+  "category": "Java (JVM)",
+  "color": "#EA580C",
+  "blocks": [
+    {
+      "type": "lang_java_main_entry",
+      "label": "Java 프로그램 시작 (public static void main) %1",
+      "category": "Java 기본",
+      "color": "#EA580C",
+      "tooltip": "JVM 표준 진입점 메서드를 생성합니다.",
+      "shape": "hat",
+      "args": [
+        { "name": "BODY", "type": "statement", "label": "실행 블록" }
+      ],
+      "codeTemplate": "    public static void main(String[] args) {\n{{BODY}}\n    }\n"
+    },
+    {
+      "type": "lang_java_println",
+      "label": "표준 출력(System.out.println)에 %1 출력하기",
+      "category": "Java 입출력",
+      "color": "#C2410C",
+      "tooltip": "콘솔 표준 출력으로 한 줄을 출력합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "TEXT", "type": "string", "label": "문자열", "default": "Hello, Codock!" }
+      ],
+      "codeTemplate": "        System.out.println({{TEXT}});\n"
+    },
+    {
+      "type": "lang_java_print_kv",
+      "label": "정보 항목 %1 : %2 출력하기",
+      "category": "Java 입출력",
+      "color": "#F97316",
+      "tooltip": "키-값 형식의 런타임 정보를 출력합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "KEY", "type": "string", "label": "항목명", "default": "SDK" },
+        { "name": "VAL", "type": "string", "label": "값", "default": "Codock Java JVM SDK v1.0.0" }
+      ],
+      "codeTemplate": "        printInfo({{KEY}}, {{VAL}});\n"
+    },
+    {
+      "type": "lang_java_greeting_expr",
+      "label": "대상 %1 에게 인사말 문자열 만들기",
+      "category": "Java 문자열",
+      "color": "#FB923C",
+      "tooltip": "formatGreeting 헬퍼를 호출해 인사말 문자열을 반환합니다.",
+      "shape": "value",
+      "output": "String",
+      "args": [
+        { "name": "NAME", "type": "string", "label": "이름", "default": "Codock" }
+      ],
+      "codeTemplate": "formatGreeting({{NAME}})"
+    }
+  ]
+}

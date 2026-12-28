@@ -1,0 +1,51 @@
+name: Verify Codock Language SDK Registry
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-registry:
+    name: Manifest Schema, Deterministic ZIP & SHA-256 Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify committed registry.json, manifests & package ZIP SHA-256
+        run: node scripts/verify_registry.mjs
+
+      - name: Run build_registry.mjs in fail-closed check mode
+        run: node scripts/build_registry.mjs --check
+
+      - name: Rebuild registry & confirm zero git diff (deterministic packaging)
+        run: |
+          node scripts/build_registry.mjs
+          node scripts/verify_registry.mjs
+          git diff --exit-code
+
+      - name: Smoke-test all SDK block code generators
+        run: |
+          node -e '
+            import("node:fs").then(async ({ default: fs }) => {
+              const reg = JSON.parse(fs.readFileSync("registry.json", "utf8"));
+              for (const pkg of reg.packages) {
+                const mod = await import(`./sdks/${pkg.id}/${pkg.entry}`);
+                const code = mod.generateHelloWorld();
+                if (typeof code !== "string" || !code.includes("Hello, Codock!")) {
+                  throw new Error(`${pkg.id} generateHelloWorld() failed`);
+                }
+                console.log(`[CODEGEN OK] ${pkg.id} (${code.length} chars)`);
+              }
+            });
+          '

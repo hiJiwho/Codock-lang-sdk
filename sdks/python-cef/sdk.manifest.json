@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "python-cef",
+  "name": "Python + CEF",
+  "version": "1.0.0",
+  "kind": "lang",
+  "description": "Python 백엔드 로직과 Chromium Embedded Framework(CEF) 네이티브 데스크톱 웹뷰 UI를 결합하는 공식 Python-CEF 언어/런타임 SDK입니다.",
+  "author": "hiJiwho",
+  "developer": {
+    "name": "hiJiwho",
+    "github": "https://github.com/hiJiwho"
+  },
+  "license": "MIT",
+  "entry": "blocks/index.mjs",
+  "targets": [
+    "desktop"
+  ],
+  "apiVersion": "1.0.0",
+  "minCodockVersion": "0.9.8",
+  "sha256": "AUTO",
+  "files": [
+    "blocks/blocks.json",
+    "blocks/index.mjs",
+    "build/build-report.json",
+    "build/verify.mjs",
+    "templates/app.py",
+    "templates/requirements.txt",
+    "templates/ui_generated.py"
+  ],
+  "compatibility": {
+    "bdmSchemaVersion": 3,
+    "minBodockKernelVersion": "0.8.0.0"
+  },
+  "verified": true
+}

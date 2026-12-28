@@ -1,0 +1,57 @@
+{
+  "sdkId": "flutter",
+  "language": "dart",
+  "category": "Flutter (Dart)",
+  "color": "#0284C7",
+  "blocks": [
+    {
+      "type": "lang_flutter_app_root",
+      "label": "Flutter 앱 시작 (MaterialApp 제목 %1) %2",
+      "category": "Flutter 앱",
+      "color": "#0284C7",
+      "tooltip": "Flutter MaterialApp 루트 위젯과 main() 진입점을 생성합니다.",
+      "shape": "hat",
+      "args": [
+        { "name": "APP_TITLE", "type": "string", "label": "앱 제목", "default": "Codock Flutter Starter" },
+        { "name": "BODY", "type": "statement", "label": "화면 위젯 목록" }
+      ],
+      "codeTemplate": "class CodockHelloApp extends StatelessWidget {\n  const CodockHelloApp({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: {{APP_TITLE}},\n      debugShowCheckedModeBanner: false,\n      home: Scaffold(\n        body: Center(\n          child: Column(\n            mainAxisSize: MainAxisSize.min,\n            children: <Widget>[\n{{BODY}}\n            ],\n          ),\n        ),\n      ),\n    );\n  }\n}\n"
+    },
+    {
+      "type": "lang_flutter_heading_text",
+      "label": "큰 제목 Text 위젯에 %1 표시하기",
+      "category": "Flutter 위젯",
+      "color": "#0369A1",
+      "tooltip": "화면에 굵은 제목 텍스트 위젯을 추가합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "TEXT", "type": "string", "label": "제목", "default": "Hello, Codock!" }
+      ],
+      "codeTemplate": "              const Text(\n                {{TEXT}},\n                key: Key('codock-greeting'),\n                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),\n              ),\n"
+    },
+    {
+      "type": "lang_flutter_subtitle_text",
+      "label": "보조 설명 Text 위젯에 %1 표시하기",
+      "category": "Flutter 위젯",
+      "color": "#0EA5E9",
+      "tooltip": "보조 설명 텍스트 위젯을 추가합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "SUBTITLE", "type": "string", "label": "설명", "default": "Built with Codock Flutter SDK" }
+      ],
+      "codeTemplate": "              const SizedBox(height: 12),\n              const Text({{SUBTITLE}}, key: Key('codock-subtitle')),\n"
+    },
+    {
+      "type": "lang_flutter_chip_badge",
+      "label": "배지 Chip 위젯에 %1 표시하기",
+      "category": "Flutter 위젯",
+      "color": "#38BDF8",
+      "tooltip": "Material Chip 위젯으로 타깃 정보를 표시합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "LABEL", "type": "string", "label": "라벨", "default": "Targets: desktop · mobile · web" }
+      ],
+      "codeTemplate": "              const SizedBox(height: 16),\n              const Chip(label: Text({{LABEL}})),\n"
+    }
+  ]
+}

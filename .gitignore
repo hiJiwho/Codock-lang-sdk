@@ -1,0 +1,28 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Dependencies & transient build artifacts
+node_modules/
+**/node_modules/
+.npm/
+*.log
+
+# SDK local verification transient outputs (templates remain clean; build-report.json is tracked)
+sdks/*/templates/dist/
+sdks/*/templates/out/
+sdks/*/templates/build/
+sdks/*/templates/.dart_tool/
+sdks/*/templates/.flutter-plugins*
+sdks/*/templates/pubspec.lock
+sdks/*/templates/__pycache__/
+sdks/*/templates/*.class
+sdks/*/build/.work/
+.tmp/
+
+# Explicitly keep packaged SDK ZIPs tracked in git
+!packages/
+!packages/*.zip

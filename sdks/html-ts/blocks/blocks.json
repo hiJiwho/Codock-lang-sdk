@@ -1,0 +1,70 @@
+{
+  "sdkId": "html-ts",
+  "language": "typescript",
+  "category": "HTML + TypeScript",
+  "color": "#2563EB",
+  "blocks": [
+    {
+      "type": "lang_html_ts_on_dom_ready",
+      "label": "웹 앱이 시작될 때 %1",
+      "category": "HTML + TS 기본",
+      "color": "#2563EB",
+      "tooltip": "DOM 로드 완료 시 내부 TypeScript 블록을 실행합니다.",
+      "shape": "hat",
+      "args": [
+        { "name": "BODY", "type": "statement", "label": "실행 블록" }
+      ],
+      "codeTemplate": "export function bootstrapCodockApp(root: HTMLElement): void {\n{{BODY}}\n}\n"
+    },
+    {
+      "type": "lang_html_ts_render_heading",
+      "label": "화면에 제목 %1 와 부제목 %2 렌더링하기",
+      "category": "HTML + TS UI",
+      "color": "#1D4ED8",
+      "tooltip": "지정한 제목과 부제목을 DOM 카드 요소로 렌더링합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "TITLE", "type": "string", "label": "제목", "default": "Hello, Codock!" },
+        { "name": "SUBTITLE", "type": "string", "label": "부제목", "default": "HTML + TypeScript Language SDK" }
+      ],
+      "codeTemplate": "  renderHeroCard(root, {{TITLE}}, {{SUBTITLE}});\n"
+    },
+    {
+      "type": "lang_html_ts_set_badge",
+      "label": "상태 배지에 %1 표시하기",
+      "category": "HTML + TS UI",
+      "color": "#3B82F6",
+      "tooltip": "하단 상태 배지 텍스트를 갱신합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "TEXT", "type": "string", "label": "배지 문구", "default": "Web Target Ready" }
+      ],
+      "codeTemplate": "  setStatusBadge(root, {{TEXT}});\n"
+    },
+    {
+      "type": "lang_html_ts_console_log",
+      "label": "브라우저 콘솔에 %1 출력하기",
+      "category": "HTML + TS 디버그",
+      "color": "#0284C7",
+      "tooltip": "console.log 로 메시지를 기록합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "MESSAGE", "type": "string", "label": "메시지", "default": "Hello, Codock!" }
+      ],
+      "codeTemplate": "  console.log({{MESSAGE}});\n"
+    },
+    {
+      "type": "lang_html_ts_greeting_text",
+      "label": "인사말 %1 만들기",
+      "category": "HTML + TS 값",
+      "color": "#0EA5E9",
+      "tooltip": "문자열 값을 반환합니다.",
+      "shape": "value",
+      "output": "String",
+      "args": [
+        { "name": "NAME", "type": "string", "label": "대상", "default": "Codock" }
+      ],
+      "codeTemplate": "formatGreeting({{NAME}})"
+    }
+  ]
+}
