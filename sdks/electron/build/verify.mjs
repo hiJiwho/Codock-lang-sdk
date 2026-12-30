@@ -172,7 +172,6 @@ async function main() {
   const report = {
     sdkId: 'electron',
     version: '1.0.0',
-    verified: true,
     status: 'passed',
     runtimeMode,
     expectedOutput: 'Hello, Codock!',

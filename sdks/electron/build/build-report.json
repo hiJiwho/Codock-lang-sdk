@@ -1,7 +1,6 @@
 {
   "sdkId": "electron",
   "version": "1.0.0",
-  "verified": true,
   "status": "passed",
   "runtimeMode": "node-vm-simulation-fallback",
   "expectedOutput": "Hello, Codock!",

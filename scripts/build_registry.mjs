@@ -31,6 +31,32 @@ const ALLOWED_TARGETS = new Set(['web', 'desktop', 'mobile', 'jvm', 'native', 'c
 const ALLOWED_SHAPES = new Set(['hat', 'statement', 'value']);
 const ALLOWED_ARG_TYPES = new Set(['string', 'number', 'boolean', 'dropdown', 'comp_id', 'value', 'statement']);
 
+export const OFFICIAL_LANG_STARTER_IDS = Object.freeze([
+  'html-ts',
+  'electron',
+  'flutter',
+  'java',
+  'python-cef',
+]);
+const OFFICIAL_LANG_STARTER_ID_SET = new Set(OFFICIAL_LANG_STARTER_IDS);
+export const FORBIDDEN_MANIFEST_SELF_CLAIM_KEYS = Object.freeze(['verified', 'official', 'badge']);
+
+/**
+ * Determine registry-level trust (verified/badge) strictly by registry policy,
+ * never by manifest self-declaration.
+ */
+export function evaluateRegistryTrust(manifest) {
+  const isOfficial =
+    Boolean(manifest && typeof manifest === 'object' && !Array.isArray(manifest)) &&
+    OFFICIAL_LANG_STARTER_ID_SET.has(manifest.id) &&
+    manifest.author === 'hiJiwho' &&
+    manifest.developer?.name === 'hiJiwho';
+  return {
+    verified: isOfficial,
+    badge: isOfficial ? '공식 검증됨' : '미검증',
+  };
+}
+
 function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -310,8 +336,12 @@ export function validateManifestObject(manifest, folderName, sdkDir) {
     }
   }
 
-  if (typeof manifest.verified !== 'boolean') {
-    fail('verified must be a boolean (true for verified official/audited SDKs, false for unverified 3rd-party SDKs)');
+  for (const forbiddenKey of FORBIDDEN_MANIFEST_SELF_CLAIM_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(manifest, forbiddenKey)) {
+      fail(
+        `E_VERIFIED_SPOOFING: sdk.manifest.json must not self-declare "${forbiddenKey}" (registry trust is determined exclusively by official registry policy)`
+      );
+    }
   }
 
   return errors;
@@ -452,13 +482,14 @@ function main() {
       if (!checkOnly) {
         fs.writeFileSync(zipOutPath, zipBuffer);
       }
+      const trust = evaluateRegistryTrust(manifest);
       return {
         id: manifest.id,
         name: manifest.name,
         version: manifest.version,
         kind: manifest.kind,
-        verified: manifest.verified,
-        badge: manifest.verified ? '공식 검증됨' : '미검증',
+        verified: trust.verified,
+        badge: trust.badge,
         description: manifest.description,
         author: manifest.author,
         developer: manifest.developer,

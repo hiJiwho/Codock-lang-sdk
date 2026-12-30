@@ -17,7 +17,7 @@
   ],
   "apiVersion": "1.0.0",
   "minCodockVersion": "0.9.8",
-  "sha256": "77cd44d6b4e5ed5a9ec13f3e8788916c4e29dc5b443abf6f1985b0510392565f",
+  "sha256": "125b6d8fa1b6519c929161cac99e2b64e327207c48aef0a822d53783640fde4c",
   "files": [
     "blocks/blocks.json",
     "blocks/index.mjs",
@@ -32,6 +32,5 @@
   "compatibility": {
     "bdmSchemaVersion": 3,
     "minBodockKernelVersion": "0.8.0.0"
-  },
-  "verified": true
+  }
 }

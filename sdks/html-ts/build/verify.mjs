@@ -229,7 +229,6 @@ async function main() {
   const report = {
     sdkId: 'html-ts',
     version: '1.0.0',
-    verified: true,
     status: 'passed',
     compileMode,
     expectedOutput: 'Hello, Codock!',

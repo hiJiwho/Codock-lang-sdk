@@ -4,7 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateBlocksSpec, validateManifestObject } from './build_registry.mjs';
+import {
+  FORBIDDEN_MANIFEST_SELF_CLAIM_KEYS,
+  OFFICIAL_LANG_STARTER_IDS,
+  evaluateRegistryTrust,
+  validateBlocksSpec,
+  validateManifestObject,
+} from './build_registry.mjs';
 import {
   assertNoSymlinkEscape,
   assertSafeRelativePath,
@@ -190,7 +196,6 @@ await runTest('security: sdk.manifest.json in files[] rejected (circular sha256 
       sha256: 'AUTO',
       files: ['sdk.manifest.json', 'blocks/blocks.json', 'blocks/index.mjs'],
       compatibility: { bdmSchemaVersion: 3, minBodockKernelVersion: '0.8.0.0' },
-      verified: false,
     };
     const errs = validateManifestObject(manifest, 'demo', tmp);
     assert.ok(errs.some((e) => e.includes('circular sha256')));
@@ -258,6 +263,111 @@ for (const id of OFFICIAL_SDKS) {
     assert.throws(() => mod.renderBlock(`${id}.does_not_exist`), /Unknown block type/);
   });
 }
+
+// 7. Verified self-claim spoofing prevention & registry policy tests
+await runTest('security: manifest with verified/official/badge self-claim is rejected with E_VERIFIED_SPOOFING', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'codock-spoof-test-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'blocks'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'templates'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'build'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, 'blocks', 'blocks.json'),
+      JSON.stringify({
+        sdkId: 'demo',
+        language: 'typescript',
+        blocks: [{ type: 'demo.run', label: 'Run', shape: 'statement', args: [], codeTemplate: 'run();' }],
+      }),
+      'utf8'
+    );
+    fs.writeFileSync(path.join(tmp, 'blocks', 'index.mjs'), 'export const sdkId = "demo";\n', 'utf8');
+    fs.writeFileSync(path.join(tmp, 'templates', 'index.html'), '<!doctype html>\n', 'utf8');
+    fs.writeFileSync(path.join(tmp, 'build', 'verify.mjs'), 'export {};\n', 'utf8');
+
+    const baseManifest = {
+      schemaVersion: 1,
+      id: 'demo',
+      name: 'Demo',
+      version: '1.0.0',
+      kind: 'lang',
+      description: 'Demo SDK',
+      author: 'tester',
+      developer: { name: 'Tester', github: 'https://github.com/tester' },
+      license: 'MIT',
+      entry: 'blocks/index.mjs',
+      targets: ['web'],
+      apiVersion: '1.0.0',
+      minCodockVersion: '0.9.8',
+      sha256: 'AUTO',
+      files: ['blocks/blocks.json', 'blocks/index.mjs', 'templates/index.html', 'build/verify.mjs'],
+      compatibility: { bdmSchemaVersion: 3, minBodockKernelVersion: '0.8.0.0' },
+    };
+    assert.deepEqual(validateManifestObject(baseManifest, 'demo', tmp), []);
+
+    for (const [key, val] of [
+      ['verified', true],
+      ['verified', false],
+      ['official', true],
+      ['badge', '공식 검증됨'],
+    ]) {
+      const spoofed = { ...baseManifest, [key]: val };
+      const errs = validateManifestObject(spoofed, 'demo', tmp);
+      assert.ok(
+        errs.some((e) => e.includes('E_VERIFIED_SPOOFING') && e.includes(key)),
+        `Expected E_VERIFIED_SPOOFING for key "${key}", got: ${JSON.stringify(errs)}`
+      );
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+await runTest('policy: all 5 official SDK manifests contain no forbidden self-claim keys', () => {
+  for (const id of OFFICIAL_LANG_STARTER_IDS) {
+    const manifest = parseSafeJson(
+      fs.readFileSync(path.join(ROOT_DIR, 'sdks', id, 'sdk.manifest.json'), 'utf8'),
+      `sdk.manifest.json(${id})`
+    );
+    for (const key of FORBIDDEN_MANIFEST_SELF_CLAIM_KEYS) {
+      assert.equal(
+        Object.prototype.hasOwnProperty.call(manifest, key),
+        false,
+        `sdks/${id}/sdk.manifest.json must not contain "${key}"`
+      );
+    }
+  }
+});
+
+await runTest('policy: registry.json has all 5 official SDKs marked verified=true & badge="공식 검증됨"', () => {
+  const registry = parseSafeJson(fs.readFileSync(path.join(ROOT_DIR, 'registry.json'), 'utf8'), 'registry.json');
+  assert.equal(registry.counts.verified, 5);
+  assert.equal(registry.counts.unverified, 0);
+  for (const id of OFFICIAL_LANG_STARTER_IDS) {
+    const entry = registry.packages.find((p) => p.id === id);
+    assert.ok(entry, `Missing "${id}" in registry.json`);
+    assert.equal(entry.verified, true);
+    assert.equal(entry.badge, '공식 검증됨');
+  }
+});
+
+await runTest('policy: evaluateRegistryTrust grants verified only to official allowlist + hiJiwho', () => {
+  assert.deepEqual(
+    evaluateRegistryTrust({ id: 'html-ts', author: 'hiJiwho', developer: { name: 'hiJiwho' } }),
+    { verified: true, badge: '공식 검증됨' }
+  );
+  assert.deepEqual(
+    evaluateRegistryTrust({ id: 'my-3p-sdk', author: 'hiJiwho', developer: { name: 'hiJiwho' } }),
+    { verified: false, badge: '미검증' }
+  );
+  assert.deepEqual(
+    evaluateRegistryTrust({ id: 'html-ts', author: 'attacker', developer: { name: 'hiJiwho' } }),
+    { verified: false, badge: '미검증' }
+  );
+  assert.deepEqual(
+    evaluateRegistryTrust({ id: 'html-ts', author: 'hiJiwho', developer: { name: 'attacker' } }),
+    { verified: false, badge: '미검증' }
+  );
+});
 
 console.log(`\nTest Summary: ${passed} passed, ${failed} failed.`);
 if (failed > 0) {

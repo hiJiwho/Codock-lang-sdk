@@ -179,7 +179,6 @@ async function main() {
   const report = {
     sdkId: 'java',
     version: '1.0.0',
-    verified: true,
     status: 'passed',
     verificationMode,
     expectedOutput: 'Hello, Codock!',
