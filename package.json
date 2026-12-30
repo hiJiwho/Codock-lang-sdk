@@ -11,7 +11,7 @@
     "build:registry": "node scripts/build_registry.mjs",
     "verify": "node scripts/verify_registry.mjs",
     "test:unit": "node scripts/test_registry.mjs",
-    "test": "node scripts/test_registry.mjs && node scripts/verify_registry.mjs"
+    "test": "node scripts/test_registry.mjs && node scripts/verify_registry.mjs && node --test tests/*.test.mjs"
   },
   "license": "MIT",
   "author": "hiJiwho",
