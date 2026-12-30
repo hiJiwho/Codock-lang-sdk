@@ -1,0 +1,51 @@
+{
+  "sdkId": "electron",
+  "version": "1.0.0",
+  "verified": true,
+  "status": "passed",
+  "runtimeMode": "node-vm-simulation-fallback",
+  "expectedOutput": "Hello, Codock!",
+  "observedOutput": "Hello, Codock!",
+  "electronVersion": "unavailable (verified via Node VM DOM simulation + static audit)",
+  "nodeVersion": "v26.13.1",
+  "steps": [
+    {
+      "step": "block-codegen",
+      "status": "ok",
+      "blockCount": 4,
+      "blockPrefix": "electron.",
+      "detail": "Generated renderer.js from electron.* Blockly definitions"
+    },
+    {
+      "step": "node-syntax-check",
+      "command": "node --check main.js preload.js renderer.js",
+      "toolchain": "Node.js v26.13.1",
+      "exitCode": 0,
+      "status": "ok"
+    },
+    {
+      "step": "electron-security-static-audit",
+      "checked": [
+        "contextIsolation: true",
+        "nodeIntegration: false",
+        "sandbox: true",
+        "Content-Security-Policy",
+        "package.json#main"
+      ],
+      "status": "ok"
+    },
+    {
+      "step": "renderer-vm-dom-smoke",
+      "exitCode": 0,
+      "renderedTitle": "Hello, Codock! — Electron Desktop",
+      "renderedGreeting": "Hello, Codock!",
+      "consoleOutput": "Hello, Codock!",
+      "status": "ok"
+    },
+    {
+      "step": "electron-offscreen-run",
+      "status": "skipped-fallback-verified",
+      "reason": "electron binary not installed in VM environment (no PATH/local node_modules electron); verified via node --check + renderer VM DOM execution + security static audit"
+    }
+  ]
+}

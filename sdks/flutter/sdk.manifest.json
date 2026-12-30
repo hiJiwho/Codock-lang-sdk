@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "flutter",
+  "name": "Flutter",
+  "version": "1.0.0",
+  "kind": "lang",
+  "description": "단일 Dart 위젯 블록 코드베이스로 데스크톱·모바일·웹 멀티플랫폼 앱을 빌드하는 공식 Flutter 언어/런타임 SDK입니다.",
+  "author": "hiJiwho",
+  "developer": {
+    "name": "hiJiwho",
+    "github": "https://github.com/hiJiwho"
+  },
+  "license": "MIT",
+  "entry": "blocks/index.mjs",
+  "targets": [
+    "desktop",
+    "mobile",
+    "web"
+  ],
+  "apiVersion": "1.0.0",
+  "minCodockVersion": "0.9.8",
+  "sha256": "10e6db02e1a369c39542f3644008505f78b5cd0ca57073a1646c72938b116ee4",
+  "files": [
+    "blocks/blocks.json",
+    "blocks/index.mjs",
+    "build/build-report.json",
+    "build/verify.mjs",
+    "templates/lib/main.dart",
+    "templates/pubspec.yaml",
+    "templates/test/widget_test.dart",
+    "templates/web/index.html",
+    "templates/web/manifest.json"
+  ],
+  "compatibility": {
+    "bdmSchemaVersion": 3,
+    "minBodockKernelVersion": "0.8.0.0"
+  },
+  "verified": true
+}

@@ -1,0 +1,57 @@
+{
+  "sdkId": "electron",
+  "language": "javascript",
+  "category": "Electron Desktop",
+  "color": "#0EA5E9",
+  "blocks": [
+    {
+      "type": "electron.on_window_ready",
+      "label": "Electron 데스크톱 창이 준비될 때 %1",
+      "category": "Electron 앱",
+      "color": "#0284C7",
+      "tooltip": "렌더러 창이 로드되면 내부 블록을 실행합니다.",
+      "shape": "hat",
+      "args": [
+        { "name": "BODY", "type": "statement", "label": "실행 블록" }
+      ],
+      "codeTemplate": "window.addEventListener(\"DOMContentLoaded\", () => {\n{{BODY}}\n});\n"
+    },
+    {
+      "type": "electron.set_greeting",
+      "label": "데스크톱 창 인사말을 %1 로, 설명을 %2 로 표시하기",
+      "category": "Electron UI",
+      "color": "#0369A1",
+      "tooltip": "메인 창 중앙에 인사말과 설명 텍스트를 표시합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "HEADING", "type": "string", "label": "인사말", "default": "Hello, Codock!" },
+        { "name": "DESC", "type": "string", "label": "설명", "default": "Electron Desktop Language SDK" }
+      ],
+      "codeTemplate": "  renderDesktopCard({{HEADING}}, {{DESC}});\n"
+    },
+    {
+      "type": "electron.set_title",
+      "label": "데스크톱 창 제목을 %1 로 바꾸기",
+      "category": "Electron 창",
+      "color": "#0EA5E9",
+      "tooltip": "BrowserWindow 문서 제목을 변경합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "TITLE", "type": "string", "label": "창 제목", "default": "Hello, Codock! — Electron" }
+      ],
+      "codeTemplate": "  document.title = {{TITLE}};\n"
+    },
+    {
+      "type": "electron.log_main",
+      "label": "데스크톱 콘솔에 %1 기록하기",
+      "category": "Electron IPC",
+      "color": "#38BDF8",
+      "tooltip": "렌더러 및 메인 프로세스 로그로 메시지를 출력합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "MESSAGE", "type": "string", "label": "메시지", "default": "Hello, Codock!" }
+      ],
+      "codeTemplate": "  console.log({{MESSAGE}});\n"
+    }
+  ]
+}

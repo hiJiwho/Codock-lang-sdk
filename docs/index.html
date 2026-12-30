@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codock Language/Runtime SDK 스토어</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(16, 185, 129, 0.45);
+      --ok-text: #34d399;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: rgba(245, 158, 11, 0.55);
+      --warn-text: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #13203a 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    header.hero {
+      padding: 2.25rem;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      margin-bottom: 1.75rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0.75rem 0 0.5rem;
+      font-size: 2.1rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+    }
+    .hero-actions {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover {
+      text-decoration: none;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+    .policy-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 1rem 1.25rem;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-verified {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .badge-unverified {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      padding: 1rem 1.2rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 0.2rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .search-input {
+      flex: 1 1 260px;
+      padding: 0.62rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .pill {
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .sdk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 2.5rem;
+    }
+    .sdk-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.35rem;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .sdk-title {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .sdk-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .sdk-desc {
+      margin: 0.75rem 0;
+      font-size: 0.91rem;
+      color: #cbd5e1;
+    }
+    .targets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .target-chip {
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #bae6fd;
+    }
+    .prefix-chip {
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .meta-box {
+      padding: 0.75rem;
+      border-radius: 10px;
+      background: #0b1324;
+      border: 1px solid #1e293b;
+      font-size: 0.78rem;
+      margin-bottom: 0.95rem;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+    }
+    .hash-label {
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .hash-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      word-break: break-all;
+      color: #93c5fd;
+      margin-top: 0.15rem;
+    }
+    .card-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .card-actions .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      font-size: 0.84rem;
+      padding: 0.5rem 0.8rem;
+    }
+    section.quickstart {
+      padding: 1.75rem;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    section.quickstart h2 {
+      margin-top: 0;
+      font-size: 1.35rem;
+    }
+    pre {
+      margin: 0.75rem 0;
+      padding: 1rem;
+      border-radius: 12px;
+      background: #070d19;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="eyebrow">Codock Language &amp; Runtime SDK Store · kind: "lang"</span>
+      <h1>Codock 언어 / 런타임 SDK 스토어</h1>
+      <p class="subtitle">
+        블록 워크스페이스를 HTML+TypeScript, Electron, Flutter, Java, Python+CEF 등 실제 타깃 코드와 실행 가능한 앱으로 컴파일·패키징하는 공식 및 커뮤니티 Language SDK 레지스트리입니다.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./registry.json" target="_blank" rel="noopener">registry.json 열기</a>
+        <a class="btn" href="https://github.com/hiJiwho/Codock-lang-sdk/blob/main/docs/CREATE_SDK.md" target="_blank" rel="noopener">3분 만에 SDK 만들기</a>
+        <a class="btn" href="https://github.com/hiJiwho/Codock-lang-sdk" target="_blank" rel="noopener">GitHub 저장소</a>
+      </div>
+    </header>
+
+    <div class="policy-banner">
+      <div>
+        <strong>서드파티 오픈 정책 &amp; 무결성:</strong> 누구나 PR로 Language SDK를 자유롭게 등록할 수 있습니다.
+        공식 검증 전 패키지(<code>verified: false</code>)에는 <span class="badge badge-unverified">미검증</span> 배지가 명확히 표시되며, 모든 패키지는 <strong><code>&lt;sdk-id&gt;.*</code> 블록 접두사</strong>와 <strong>결정적 비-ZIP64 + 이중 SHA-256</strong> 해시로 검증됩니다.
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">등록된 Language SDK</div>
+        <div class="stat-value" id="stat-total">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">공식 검증됨 (verified: true)</div>
+        <div class="stat-value" id="stat-verified">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">서드파티 미검증 (verified: false)</div>
+        <div class="stat-value" id="stat-unverified">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">레지스트리 갱신 시각</div>
+        <div class="stat-value" id="stat-updated" style="font-size:0.98rem;">-</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="SDK 이름, ID, 블록 접두사, 타깃(web, desktop, mobile, jvm) 검색..."
+        aria-label="SDK 검색"
+      />
+      <div class="pill-group" id="target-filters">
+        <button class="pill active" data-target="all">전체</button>
+        <button class="pill" data-target="web">web</button>
+        <button class="pill" data-target="desktop">desktop</button>
+        <button class="pill" data-target="mobile">mobile</button>
+        <button class="pill" data-target="jvm">jvm</button>
+        <button class="pill" data-target="verified">공식 검증됨</button>
+        <button class="pill" data-target="unverified">미검증만 보기</button>
+      </div>
+    </div>
+
+    <main id="sdk-grid" class="sdk-grid" aria-live="polite"></main>
+
+    <section class="quickstart">
+      <h2>빠른 시작 &amp; SHA-256 무결성 검증</h2>
+      <p style="color:var(--muted);margin-top:0;">
+        Codock Studio에서 레지스트리 주소(<code>https://lang.sdks.codock.753210.xyz/registry.json</code>)를 연결하거나,
+        아래 명령으로 패키지 ZIP 다운로드 후 SHA-256 해시를 직접 대조할 수 있습니다.
+      </p>
+      <pre><code># 1) 패키지 다운로드 및 SHA-256 무결성 확인 예시 (html-ts 1.0.0)
+curl -fsSLO https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/html-ts-1.0.0.zip
+shasum -a 256 html-ts-1.0.0.zip
+
+# 2) 새 Language SDK 3분 만에 제작 &amp; 레지스트리 빌드·검증
+git clone https://github.com/hiJiwho/Codock-lang-sdk.git
+cd Codock-lang-sdk
+cp -R sdks/html-ts sdks/my-lang-sdk
+# sdks/my-lang-sdk/sdk.manifest.json &amp; blocks/blocks.json(my-lang-sdk.*) 수정
+npm run build:registry
+npm test</code></pre>
+    </section>
+
+    <footer>
+      Codock Language/Runtime SDK Store · <code>lang.sdks.codock.753210.xyz</code> · MIT License
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const grid = document.getElementById('sdk-grid');
+      const searchInput = document.getElementById('search-input');
+      const filterContainer = document.getElementById('target-filters');
+      let allPackages = [];
+      let activeFilter = 'all';
+
+      function formatBytes(bytes) {
+        if (typeof bytes !== 'number') return '-';
+        if (bytes < 1024) return bytes + ' B';
+        return (bytes / 1024).toFixed(1) + ' KiB';
+      }
+
+      function safeHttpsUrl(rawUrl) {
+        if (typeof rawUrl !== 'string') return '#';
+        try {
+          const u = new URL(rawUrl);
+          return u.protocol === 'https:' ? u.href : '#';
+        } catch {
+          return '#';
+        }
+      }
+
+      function copyText(text, btn, defaultLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = '복사 완료!';
+            setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+          }).catch(() => {
+            btn.textContent = '복사 실패';
+            setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            btn.textContent = '복사 완료!';
+          } catch {
+            btn.textContent = '복사 실패';
+          }
+          document.body.removeChild(ta);
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+        }
+      }
+
+      function createBadge(verified) {
+        const span = document.createElement('span');
+        if (verified === true) {
+          span.className = 'badge badge-verified';
+          span.textContent = '공식 검증됨';
+        } else {
+          span.className = 'badge badge-unverified';
+          span.textContent = '미검증';
+          span.title = '서드파티 미검증 SDK (verified: false)';
+        }
+        return span;
+      }
+
+      function renderCards() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        grid.textContent = '';
+
+        const filtered = allPackages.filter((pkg) => {
+          if (activeFilter === 'verified') {
+            if (pkg.verified !== true) return false;
+          } else if (activeFilter === 'unverified') {
+            if (pkg.verified !== false) return false;
+          } else if (activeFilter !== 'all') {
+            if (!Array.isArray(pkg.targets) || !pkg.targets.includes(activeFilter)) return false;
+          }
+          if (!q) return true;
+          const hay = [
+            pkg.id,
+            pkg.name,
+            pkg.description || '',
+            pkg.author || '',
+            pkg.blockPrefix || '',
+            ...(pkg.targets || []),
+            pkg.verified ? '공식 검증됨 verified' : '미검증 unverified',
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'stat-card';
+          empty.style.gridColumn = '1 / -1';
+          empty.textContent = activeFilter === 'unverified'
+            ? '현재 등록된 서드파티 "미검증" 패키지가 없습니다. PR로 새 SDK(verified: false)를 제출하면 이곳에 "미검증" 배지와 함께 표시됩니다.'
+            : '조건에 맞는 SDK 패키지가 없습니다.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        for (const pkg of filtered) {
+          const card = document.createElement('article');
+          card.className = 'sdk-card';
+
+          const topWrap = document.createElement('div');
+
+          const header = document.createElement('div');
+          header.className = 'card-top';
+
+          const titleWrap = document.createElement('div');
+          const h3 = document.createElement('h3');
+          h3.className = 'sdk-title';
+          h3.textContent = pkg.name;
+          const subId = document.createElement('div');
+          subId.className = 'sdk-id';
+          subId.textContent = pkg.id + ' · v' + pkg.version + ' · ' + (pkg.license || 'MIT');
+          titleWrap.appendChild(h3);
+          titleWrap.appendChild(subId);
+
+          header.appendChild(titleWrap);
+          header.appendChild(createBadge(pkg.verified));
+          topWrap.appendChild(header);
+
+          const desc = document.createElement('p');
+          desc.className = 'sdk-desc';
+          desc.textContent = pkg.description || '';
+          topWrap.appendChild(desc);
+
+          const targetsDiv = document.createElement('div');
+          targetsDiv.className = 'targets';
+          for (const t of pkg.targets || []) {
+            const chip = document.createElement('span');
+            chip.className = 'target-chip';
+            chip.textContent = 'target:' + t;
+            targetsDiv.appendChild(chip);
+          }
+          if (pkg.blockPrefix) {
+            const pChip = document.createElement('span');
+            pChip.className = 'prefix-chip';
+            pChip.textContent = pkg.blockPrefix + '* (' + (pkg.blockCount || 0) + '블록)';
+            targetsDiv.appendChild(pChip);
+          }
+          topWrap.appendChild(targetsDiv);
+
+          const bottomWrap = document.createElement('div');
+          const meta = document.createElement('div');
+          meta.className = 'meta-box';
+
+          const row1 = document.createElement('div');
+          row1.className = 'meta-row';
+          const r1L = document.createElement('span');
+          r1L.textContent = 'ZIP 크기: ' + formatBytes(pkg.sizeBytes);
+          const r1R = document.createElement('span');
+          r1R.textContent = 'Codock >= ' + (pkg.minCodockVersion || '0.9.8');
+          row1.appendChild(r1L);
+          row1.appendChild(r1R);
+
+          const row2 = document.createElement('div');
+          row2.className = 'meta-row';
+          const r2L = document.createElement('span');
+          r2L.textContent = 'Entry: ' + pkg.entry;
+          const r2R = document.createElement('span');
+          r2R.textContent = '작성자: ' + (pkg.author || '-');
+          row2.appendChild(r2L);
+          row2.appendChild(r2R);
+
+          const shaLabel = document.createElement('div');
+          shaLabel.className = 'hash-label';
+          shaLabel.textContent = 'ZIP SHA-256:';
+          const shaVal = document.createElement('div');
+          shaVal.className = 'hash-line';
+          shaVal.textContent = pkg.sha256;
+
+          meta.appendChild(row1);
+          meta.appendChild(row2);
+          meta.appendChild(shaLabel);
+          meta.appendChild(shaVal);
+
+          if (pkg.manifestPayloadSha256) {
+            const pLabel = document.createElement('div');
+            pLabel.className = 'hash-label';
+            pLabel.textContent = 'Manifest Payload SHA-256:';
+            const pVal = document.createElement('div');
+            pVal.className = 'hash-line';
+            pVal.textContent = pkg.manifestPayloadSha256;
+            meta.appendChild(pLabel);
+            meta.appendChild(pVal);
+          }
+          bottomWrap.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const dlBtn = document.createElement('a');
+          dlBtn.className = 'btn btn-primary';
+          dlBtn.href = safeHttpsUrl(pkg.url);
+          dlBtn.setAttribute('download', pkg.id + '-' + pkg.version + '.zip');
+          dlBtn.textContent = 'ZIP 다운로드';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn';
+          copyBtn.textContent = 'SHA-256 복사';
+          copyBtn.addEventListener('click', () => copyText(pkg.sha256, copyBtn, 'SHA-256 복사'));
+
+          const srcBtn = document.createElement('a');
+          srcBtn.className = 'btn';
+          srcBtn.href = 'https://github.com/hiJiwho/Codock-lang-sdk/tree/main/sdks/' + encodeURIComponent(pkg.id);
+          srcBtn.target = '_blank';
+          srcBtn.rel = 'noopener';
+          srcBtn.textContent = '소스 보기';
+
+          actions.appendChild(dlBtn);
+          actions.appendChild(copyBtn);
+          actions.appendChild(srcBtn);
+          bottomWrap.appendChild(actions);
+
+          card.appendChild(topWrap);
+          card.appendChild(bottomWrap);
+          grid.appendChild(card);
+        }
+      }
+
+      filterContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-target]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-target');
+        for (const b of filterContainer.querySelectorAll('.pill')) {
+          b.classList.toggle('active', b === btn);
+        }
+        renderCards();
+      });
+
+      searchInput.addEventListener('input', renderCards);
+
+      fetch('./registry.json', { cache: 'no-store' })
+        .then((res) => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then((data) => {
+          allPackages = Array.isArray(data.packages) ? data.packages : [];
+          const verifiedCount = allPackages.filter((p) => p.verified === true).length;
+          const unverifiedCount = allPackages.filter((p) => p.verified !== true).length;
+          document.getElementById('stat-total').textContent = String(allPackages.length);
+          document.getElementById('stat-verified').textContent = String(verifiedCount);
+          document.getElementById('stat-unverified').textContent = String(unverifiedCount);
+          document.getElementById('stat-updated').textContent = (data.generatedAt || '-').replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+          renderCards();
+        })
+        .catch((err) => {
+          const errBox = document.createElement('div');
+          errBox.className = 'stat-card';
+          errBox.textContent = 'registry.json 로드 실패: ' + err.message;
+          grid.appendChild(errBox);
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "sdkId": "python-cef",
+  "version": "1.0.0",
+  "verified": true,
+  "status": "passed",
+  "runtimeMode": "python3-runtime-fallback",
+  "expectedOutput": "Hello, Codock!",
+  "observedOutput": "Hello, Codock!",
+  "pythonVersion": "Python 3.11.2",
+  "cefRuntime": "unavailable (cefpython3 not installed; verified via Python 3 py_compile + runtime HTML/spec execution)",
+  "steps": [
+    {
+      "step": "block-codegen",
+      "status": "ok",
+      "blockCount": 3,
+      "blockPrefix": "python-cef.",
+      "detail": "Generated ui_generated.py from python-cef.* Blockly definitions"
+    },
+    {
+      "step": "py-compile",
+      "command": "python3 -m py_compile ui_generated.py app.py",
+      "toolchain": "Python 3.11.2",
+      "exitCode": 0,
+      "status": "ok"
+    },
+    {
+      "step": "python-runtime-smoke",
+      "command": "python3 -c \"import ui_generated, app; ...\"",
+      "toolchain": "Python 3.11.2",
+      "exitCode": 0,
+      "result": {
+        "heading": "Hello, Codock!",
+        "logs": [
+          "Hello, Codock!"
+        ],
+        "htmlBytes": 702,
+        "dataUriPrefix": "data:text/html;charset=utf-8;base64,P"
+      },
+      "status": "ok"
+    },
+    {
+      "step": "python-cef-headless-run",
+      "status": "skipped-fallback-verified",
+      "reason": "cefpython3 module not installed in Python 3.11.2 environment (cefpython3==66.0 targets legacy Python 3.7 desktop runtime); verified via python3 -m py_compile + live Python execution of build_codock_cef_spec()/build_codock_html()/make_data_uri()"
+    }
+  ]
+}

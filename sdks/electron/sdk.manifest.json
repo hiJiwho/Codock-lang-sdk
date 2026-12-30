@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "electron",
+  "name": "Electron Desktop",
+  "version": "1.0.0",
+  "kind": "lang",
+  "description": "Chromium + Node.js 기반 크로스플랫폼 데스크톱 앱(macOS·Windows·Linux)을 블록으로 빌드하는 공식 Electron 언어/런타임 SDK입니다.",
+  "author": "hiJiwho",
+  "developer": {
+    "name": "hiJiwho",
+    "github": "https://github.com/hiJiwho"
+  },
+  "license": "MIT",
+  "entry": "blocks/index.mjs",
+  "targets": [
+    "desktop"
+  ],
+  "apiVersion": "1.0.0",
+  "minCodockVersion": "0.9.8",
+  "sha256": "cc49310dd4d93272a87d04cb34c379953c734d01e767ab3069d92bacff600794",
+  "files": [
+    "blocks/blocks.json",
+    "blocks/index.mjs",
+    "build/build-report.json",
+    "build/verify.mjs",
+    "templates/index.html",
+    "templates/main.js",
+    "templates/package.json",
+    "templates/preload.js",
+    "templates/renderer.js"
+  ],
+  "compatibility": {
+    "bdmSchemaVersion": 3,
+    "minBodockKernelVersion": "0.8.0.0"
+  },
+  "verified": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "codock-lang-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Codock Language/Runtime SDK Store & official starter SDKs (lang.sdks.codock.753210.xyz)",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build:registry": "node scripts/build_registry.mjs",
+    "verify": "node scripts/verify_registry.mjs",
+    "test:unit": "node scripts/test_registry.mjs",
+    "test": "node scripts/test_registry.mjs && node scripts/verify_registry.mjs"
+  },
+  "license": "MIT",
+  "author": "hiJiwho",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hiJiwho/Codock-lang-sdk.git"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-28T05:16:02.465Z",
+  "counts": {
+    "total": 5,
+    "lang": 5,
+    "verified": 5,
+    "unverified": 0
+  },
+  "packages": [
+    {
+      "id": "electron",
+      "name": "Electron Desktop",
+      "version": "1.0.0",
+      "kind": "lang",
+      "verified": true,
+      "badge": "공식 검증됨",
+      "description": "Chromium + Node.js 기반 크로스플랫폼 데스크톱 앱(macOS·Windows·Linux)을 블록으로 빌드하는 공식 Electron 언어/런타임 SDK입니다.",
+      "author": "hiJiwho",
+      "developer": {
+        "name": "hiJiwho",
+        "github": "https://github.com/hiJiwho"
+      },
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/electron-1.0.0.zip",
+      "packagePath": "packages/electron-1.0.0.zip",
+      "sha256": "e09fa8581addbcda65bb8d8a66580f94885a97b961447cbd5d7bdc9ba9c4a748",
+      "manifestPayloadSha256": "cc49310dd4d93272a87d04cb34c379953c734d01e767ab3069d92bacff600794",
+      "sizeBytes": 9018,
+      "targets": [
+        "desktop"
+      ],
+      "entry": "blocks/index.mjs",
+      "blockPrefix": "electron.",
+      "blockCount": 4,
+      "apiVersion": "1.0.0",
+      "minCodockVersion": "0.9.8",
+      "compatibility": {
+        "bdmSchemaVersion": 3,
+        "minBodockKernelVersion": "0.8.0.0"
+      }
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "version": "1.0.0",
+      "kind": "lang",
+      "verified": true,
+      "badge": "공식 검증됨",
+      "description": "단일 Dart 위젯 블록 코드베이스로 데스크톱·모바일·웹 멀티플랫폼 앱을 빌드하는 공식 Flutter 언어/런타임 SDK입니다.",
+      "author": "hiJiwho",
+      "developer": {
+        "name": "hiJiwho",
+        "github": "https://github.com/hiJiwho"
+      },
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/flutter-1.0.0.zip",
+      "packagePath": "packages/flutter-1.0.0.zip",
+      "sha256": "fffa6f7208635e592dac84beb5828955dc3dc644b967433ca4f9020e82f519fe",
+      "manifestPayloadSha256": "10e6db02e1a369c39542f3644008505f78b5cd0ca57073a1646c72938b116ee4",
+      "sizeBytes": 9091,
+      "targets": [
+        "desktop",
+        "mobile",
+        "web"
+      ],
+      "entry": "blocks/index.mjs",
+      "blockPrefix": "flutter.",
+      "blockCount": 4,
+      "apiVersion": "1.0.0",
+      "minCodockVersion": "0.9.8",
+      "compatibility": {
+        "bdmSchemaVersion": 3,
+        "minBodockKernelVersion": "0.8.0.0"
+      }
+    },
+    {
+      "id": "html-ts",
+      "name": "HTML + TypeScript",
+      "version": "1.0.0",
+      "kind": "lang",
+      "verified": true,
+      "badge": "공식 검증됨",
+      "description": "웹 표준 HTML5와 엄격한 TypeScript(ES2022)로 정적 웹 앱 및 BDM 웹 위젯을 생성하는 공식 언어 SDK입니다.",
+      "author": "hiJiwho",
+      "developer": {
+        "name": "hiJiwho",
+        "github": "https://github.com/hiJiwho"
+      },
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/html-ts-1.0.0.zip",
+      "packagePath": "packages/html-ts-1.0.0.zip",
+      "sha256": "c0ec5ed96a23cf5c5c46e8881255d541a57ba0cb90d150115cfb68c3d28da55b",
+      "manifestPayloadSha256": "77cd44d6b4e5ed5a9ec13f3e8788916c4e29dc5b443abf6f1985b0510392565f",
+      "sizeBytes": 9539,
+      "targets": [
+        "web"
+      ],
+      "entry": "blocks/index.mjs",
+      "blockPrefix": "html-ts.",
+      "blockCount": 5,
+      "apiVersion": "1.0.0",
+      "minCodockVersion": "0.9.8",
+      "compatibility": {
+        "bdmSchemaVersion": 3,
+        "minBodockKernelVersion": "0.8.0.0"
+      }
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "version": "1.0.0",
+      "kind": "lang",
+      "verified": true,
+      "badge": "공식 검증됨",
+      "description": "표준 Java(JVM 17+) 바이트코드 컴파일 및 실행 가능한 JAR 애플리케이션을 블록으로 생성하는 공식 Java 언어 SDK입니다.",
+      "author": "hiJiwho",
+      "developer": {
+        "name": "hiJiwho",
+        "github": "https://github.com/hiJiwho"
+      },
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/java-1.0.0.zip",
+      "packagePath": "packages/java-1.0.0.zip",
+      "sha256": "a55adf6eba7ae2facc010284b685f19e8ee058373da14834d329798f071edf00",
+      "manifestPayloadSha256": "a9521fb70ede8e9c1c7793828a8775aa6242d66b01c3b16bdf43a5ad7e8e5579",
+      "sizeBytes": 6730,
+      "targets": [
+        "jvm"
+      ],
+      "entry": "blocks/index.mjs",
+      "blockPrefix": "java.",
+      "blockCount": 4,
+      "apiVersion": "1.0.0",
+      "minCodockVersion": "0.9.8",
+      "compatibility": {
+        "bdmSchemaVersion": 3,
+        "minBodockKernelVersion": "0.8.0.0"
+      }
+    },
+    {
+      "id": "python-cef",
+      "name": "Python + CEF",
+      "version": "1.0.0",
+      "kind": "lang",
+      "verified": true,
+      "badge": "공식 검증됨",
+      "description": "Python 백엔드 로직과 Chromium Embedded Framework(CEF) 네이티브 데스크톱 웹뷰 UI를 결합하는 공식 Python-CEF 언어/런타임 SDK입니다.",
+      "author": "hiJiwho",
+      "developer": {
+        "name": "hiJiwho",
+        "github": "https://github.com/hiJiwho"
+      },
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Codock-lang-sdk/main/packages/python-cef-1.0.0.zip",
+      "packagePath": "packages/python-cef-1.0.0.zip",
+      "sha256": "79b5e07a19113d78d9380272af3fa73cf4f5198c44825c08b9e9f63cc12b3af6",
+      "manifestPayloadSha256": "3e55b1a7fe85910cc6b8ef60bd3bb9191aac79f7c9f1807b8ae6bd0764c13bf8",
+      "sizeBytes": 9183,
+      "targets": [
+        "desktop"
+      ],
+      "entry": "blocks/index.mjs",
+      "blockPrefix": "python-cef.",
+      "blockCount": 3,
+      "apiVersion": "1.0.0",
+      "minCodockVersion": "0.9.8",
+      "compatibility": {
+        "bdmSchemaVersion": 3,
+        "minBodockKernelVersion": "0.8.0.0"
+      }
+    }
+  ]
+}

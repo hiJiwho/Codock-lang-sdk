@@ -1,0 +1,46 @@
+{
+  "sdkId": "python-cef",
+  "language": "python",
+  "category": "Python + CEF",
+  "color": "#16A34A",
+  "blocks": [
+    {
+      "type": "python-cef.window_app",
+      "label": "Python CEF 데스크톱 창 시작 (제목 %1) %2",
+      "category": "Python CEF 앱",
+      "color": "#16A34A",
+      "tooltip": "Chromium Embedded Framework(CEF) 데스크톱 창 설정과 UI 구성을 정의합니다.",
+      "shape": "hat",
+      "args": [
+        { "name": "WINDOW_TITLE", "type": "string", "label": "창 제목", "default": "Hello, Codock! — Python CEF" },
+        { "name": "BODY", "type": "statement", "label": "UI 구성 블록" }
+      ],
+      "codeTemplate": "def build_codock_cef_spec():\n    spec = {\n        \"window_title\": {{WINDOW_TITLE}},\n        \"heading\": \"\",\n        \"subtitle\": \"\",\n        \"logs\": [],\n    }\n{{BODY}}\n    return spec\n"
+    },
+    {
+      "type": "python-cef.set_hero",
+      "label": "CEF 화면에 인사말 %1 와 설명 %2 렌더링하기",
+      "category": "Python CEF UI",
+      "color": "#15803D",
+      "tooltip": "Chromium 내장 뷰포트에 표시할 메인 제목과 부제목을 지정합니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "HEADING", "type": "string", "label": "인사말", "default": "Hello, Codock!" },
+        { "name": "SUBTITLE", "type": "string", "label": "설명", "default": "Built with Codock Python + CEF Desktop SDK" }
+      ],
+      "codeTemplate": "    spec[\"heading\"] = {{HEADING}}\n    spec[\"subtitle\"] = {{SUBTITLE}}\n"
+    },
+    {
+      "type": "python-cef.log",
+      "label": "Python 콘솔에 %1 출력하기",
+      "category": "Python CEF 로그",
+      "color": "#22C55E",
+      "tooltip": "Python 런타임 표준 출력에 로그 메시지를 남깁니다.",
+      "shape": "statement",
+      "args": [
+        { "name": "MESSAGE", "type": "string", "label": "메시지", "default": "Hello, Codock!" }
+      ],
+      "codeTemplate": "    spec[\"logs\"].append({{MESSAGE}})\n"
+    }
+  ]
+}
