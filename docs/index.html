@@ -13,7 +13,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-strong: #0284c7;
+      --accent-strong: #0369a1;
       --ok-bg: rgba(16, 185, 129, 0.14);
       --ok-border: rgba(16, 185, 129, 0.45);
       --ok-text: #34d399;
@@ -43,6 +43,7 @@
       padding: 0;
       font-size: inherit;
     }
+    p code { overflow-wrap: anywhere; }
     .container {
       max-width: 1140px;
       margin: 0 auto;
@@ -194,7 +195,7 @@
     }
     .sdk-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
       gap: 1.15rem;
       margin-bottom: 2.5rem;
     }
