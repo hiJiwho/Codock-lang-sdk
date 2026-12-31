@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T07:45:00.000Z",
+  "domain": "lang.sdks.codock.753210.xyz",
+  "baseUrl": "https://lang.sdks.codock.753210.xyz/v2",
+  "packages": [
+    {
+      "kind": "lang",
+      "id": "html-ts",
+      "name": "HTML + TypeScript",
+      "version": "2.0.1",
+      "verified": true,
+      "badge": "공식 검증됨",
+      "url": "https://lang.sdks.codock.753210.xyz/v2/packages/html-ts-2.0.1.zip",
+      "sha256": "dee43466c8bf19e4548841a1a9483109fb0dcf278b614a1a2f0228056a3abf71",
+      "sizeBytes": 1708107,
+      "codockApi": "^2.0.0",
+      "minCodockVersion": "2.0.0",
+      "deps": {
+        "packageManager": "npm"
+      },
+      "commonBlocks": 63,
+      "langBlocks": 26,
+      "uiComponents": 24,
+      "preview": "iframe-html"
+    }
+  ]
+}
